@@ -18,3 +18,13 @@
 .session-actions a { color:inherit; text-decoration:underline; }
 .session-actions button { font:inherit; touch-action:manipulation; }
 .copy-result { font-size:.875rem; }
+#edit-modal .actions { position: sticky; bottom: -18px; z-index: 2; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; background: #101010; padding: 12px 0 18px; border-top: 1px solid #363636; }
+#edit-modal .demo-settings-section h3 { margin: 0 0 8px; color: #eee; }
+#edit-modal .demo-settings-note { color: #aaa; }
+#edit-modal :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  #edit-modal-overlay.show #edit-modal { animation: settings-open 240ms ease-out both; }
+  #edit-modal .saved { animation: settings-saved 420ms ease-out; }
+  @keyframes settings-open { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes settings-saved { 35% { transform: scale(1.035); } }
+}

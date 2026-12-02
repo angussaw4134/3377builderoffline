@@ -153,7 +153,7 @@
     <link rel="stylesheet" href="licence-refresh.css?v=7">
         <link rel="stylesheet" href="security-settings.css?v=2">
     <link rel="stylesheet" href="wallet-ownership.css?v=1">
-    <link rel="stylesheet" href="signature-halloween.css?v=christmas-1">
+    <link rel="stylesheet" href="settings-v4.css">
     <link rel="stylesheet" href="access-halloween.css?v=christmas-1">
     <link rel="preload" as="image" href="login%20page/login%20page.png" fetchpriority="high">
     <style>
@@ -1988,7 +1988,13 @@ function licPulse(){
       try {saved=await DemoSettings.save();}
       finally {if(!saved || job!==photoJob){if(previous===null)localStorage.removeItem('licenceDetails');else localStorage.setItem('licenceDetails',previous);}}
       if(!saved || job!==photoJob)return;
-      current=next;applyDetails();window.AccountDetails?.render();detailsSaving=false;hideEditModal();
+      current=next;applyDetails();window.AccountDetails?.render();
+      saveButton.textContent='✓ Saved';
+      saveButton.classList.add('saved');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await new Promise(resolve=>setTimeout(resolve,480));
+      }
+      detailsSaving=false;hideEditModal();saveButton.textContent='Save';saveButton.classList.remove('saved');
     } catch(error) {
       document.getElementById('demo-settings-error').textContent=error.name==='QuotaExceededError'
         ? 'This browser has no room to save the photo. Free some website storage and try again. Your previous photo is unchanged.'
@@ -2041,5 +2047,5 @@ function licPulse(){
 <script src="highzone.js?v=31-day-1"></script>
 <link rel="stylesheet" href="app-motion.css?v=1">
 <script src="app-motion.js?v=1"></script>
-<link rel="stylesheet" href="settings-v4.css"><script src="session-contact.js"></script></body>
+<script src="session-contact.js"></script></body>
 </html>
