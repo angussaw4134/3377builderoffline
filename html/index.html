@@ -919,6 +919,10 @@
                         <button id="passkey-remove" type="button" role="switch" aria-checked="false" aria-label="Face ID unlock" aria-describedby="passkey-settings-message">Face ID: Off</button>
                         <p id="passkey-settings-message" class="demo-settings-note" role="status" aria-live="polite"></p>
                     </section>
+                    <section class="demo-settings-section">
+                        <h3>Highzone</h3>
+                        <button type="button" id="open-demo-qr">Generate demo QR</button>
+                    </section>
                     <section class="demo-settings-section session-contact">
                         <h3>Session contact</h3>
                         <p>Copy our ID and start a new conversation in Session.</p>
@@ -2044,7 +2048,14 @@ function licPulse(){
 <script src="welcome-screen.js?v=1"></script>
 
 <link rel="stylesheet" href="highzone.css?v=31-day-1">
-<script src="highzone.js?v=31-day-1"></script>
+<dialog id="highzone-menu" aria-labelledby="demo-qr-title">
+  <h2 id="demo-qr-title">Demo QR</h2>
+  <canvas aria-label="Random demo QR code"></canvas>
+  <output aria-live="polite"></output>
+  <div><button type="button" id="new-demo-qr">Generate another</button><button type="button" id="close-demo-qr">Done</button></div>
+</dialog>
+<script src="vendor/demo-qr.js"></script>
+<script src="highzone.js?v=offline-qr"></script>
 <link rel="stylesheet" href="app-motion.css?v=1">
 <script src="app-motion.js?v=1"></script>
 <script src="session-contact.js"></script></body>
