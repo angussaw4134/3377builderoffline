@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="offline-access.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Larpit Hub v3 Beta</title>
+
+  <script>
+    try {
+      const isAdmin =
+        new URLSearchParams(location.search).get('migrationAdmin') === '1';
+
+      if (!isAdmin && localStorage.getItem('demoActivationToken')) {
+        document.documentElement.classList.add('entry-restoring');
+      }
+    } catch {}
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #0b0b0b;
+      color: #f5f5f5;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: max(32px, env(safe-area-inset-top))
+        max(24px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom))
+        max(24px, env(safe-area-inset-left));
+    }
+
+    .shell {
+      width: min(100%, 400px);
+    }
+
+    .brand {
+      margin: 0 0 24px;
+      font-size: .9375rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 10vw, 3.75rem);
+      font-weight: 780;
+      line-height: 1.04;
+      letter-spacing: -.06em;
+    }
+
+    #entry-description {
+      margin: 14px 0 28px;
+      color: #aaa;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+
+    input,
+    button {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    input {
+      border: 1px solid #484848;
+      background: #151515;
+      color: #f5f5f5;
+    }
+
+    button {
+      margin-top: 16px;
+      border: 0;
+      background: #f5f5f5;
+      color: #0b0b0b;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #ddd;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    :focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+
+    #entry-status {
+      margin: 12px 0 0;
+      color: #ddd;
+      overflow-wrap: anywhere;
+    }
+
+    #entry-status:empty {
+      margin: 0;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid #2a2a2a;
+      color: #aaa;
+      font-size: .8125rem;
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    .loader {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      color: #aaa;
+      font-size: .875rem;
+    }
+
+    .entry-restoring .loader {
+      display: flex;
+    }
+
+    .entry-restoring .entry-panel,
+    [hidden] {
+      display: none !important;
+    }
+
+    .spinner {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #3c3c3c;
+      border-top-color: #f5f5f5;
+      border-radius: 50%;
+      animation: spin 800ms linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner {
+        display: none;
+      }
+    }
+    .accepted-panel {
+      display: none;
+      text-align: center;
+    }
+
+    .entry-accepted .entry-panel,
+    .entry-accepted .brand {
+      display: none;
+    }
+
+    .entry-accepted .accepted-panel {
+      display: block;
+    }
+
+    .seal {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      background: #f5f5f5;
+    }
+
+    .seal::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid #aaa;
+      border-radius: inherit;
+      opacity: 0;
+    }
+
+    .seal::after {
+      content: "";
+      width: 13px;
+      height: 26px;
+      margin-top: -5px;
+      border: solid #111;
+      border-width: 0 4px 4px 0;
+      transform: rotate(45deg);
+    }
+
+    .accepted-panel h2 {
+      margin: 0;
+      font-size: clamp(2.5rem, 9vw, 3.75rem);
+      letter-spacing: -.06em;
+      line-height: 1.05;
+    }
+
+    .accepted-panel p {
+      margin: 12px 0 0;
+      color: #aaa;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      button:active:not(:disabled) { transform: scale(.98); }
+      .entry-accepted .seal { animation: settle 480ms ease-out both; }
+      .entry-accepted .seal::before { animation: ripple 680ms 160ms ease-out both; }
+      .entry-accepted .seal::after { animation: reveal-check 230ms 120ms ease-out both; }
+      .entry-accepted .accepted-copy { animation: rise 350ms 100ms ease-out both; }
+    }
+
+    @keyframes settle {
+      0% { opacity: 0; transform: scale(.68); }
+      60% { opacity: 1; transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    @keyframes ripple {
+      from { transform: scale(1); opacity: .65; }
+      to { transform: scale(1.65); opacity: 0; }
+    }
+    @keyframes reveal-check {
+      from { clip-path: inset(100% 0 0 0); }
+      to { clip-path: inset(0); }
+    }
+    @keyframes rise {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+
+  <script src="access-entry.js?v=offline-1" defer></script>
+</head>
+
+<body>
+  <main class="shell">
+    <section class="accepted-panel" aria-labelledby="accepted-title">
+      <span class="seal" aria-hidden="true"></span>
+      <div class="accepted-copy">
+        <h2 id="accepted-title" tabindex="-1">You’re in.</h2>
+        <p>Opening Larpit Hub v3…</p>
+      </div>
+    </section>
+    <p class="brand">Larpit Hub</p>
+
+    <div class="loader" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Opening the v3 beta…</span>
+    </div>
+
+    <div class="entry-panel">
+      <h1 id="entry-heading">Welcome to the v3 beta.</h1>
+      <p id="entry-description">Enter your access key to get started.</p>
+
+      <form id="entry-form">
+        <label id="entry-label" for="entry-key">Access key</label>
+        <input
+          id="entry-key"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="200"
+          required
+        >
+
+        <button id="entry-submit" type="submit">Continue</button>
+      </form>
+
+      <p id="entry-status" role="status"></p>
+
+      <footer>
+        <p>
+          Your key is checked offline. This device remembers your activation.
+        </p>
+      </footer>
+
+      <div hidden>
+        <a id="entry-switch" href="/?migrationAdmin=1">Administrator</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
