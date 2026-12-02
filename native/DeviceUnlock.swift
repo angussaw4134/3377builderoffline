@@ -13,7 +13,7 @@ class OfflineViewController: CAPBridgeViewController {
 final class DeviceUnlock: CAPPlugin, CAPBridgedPlugin {
     let identifier = "DeviceUnlock"
     let jsName = "DeviceUnlock"
-    let pluginMethods = [CAPPluginMethod(name: "perform", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "perform", returnType: CAPPluginReturnPromise)]
     private var active: LAContext?
 
     @objc func perform(_ call: CAPPluginCall) {
