@@ -272,5 +272,39 @@
     return { token };
   }
 
-  window.OfflineAccess = Object.freeze({ activate, session });
+  async function welcome(token) {
+    await session(token);
+    return { enabled: true, title: 'Add us on Session', message: '05a8f243f9dce0f6f0046a6595e7e3a8a5aa0081758baa26c4fe6f5e99e72c5b57' };
+  }
+
+  async function customerDetails(body) {
+    await session(body.token);
+    const storageKey = 'offlineCustomerDetails:' + body.token;
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null') ||
+      { revision: 0, details: null };
+    if (body.action === 'load') return saved;
+    if (body.action !== 'save') throw new Error('Unknown customer details action.');
+    if (body.revision !== saved.revision) {
+      throw Object.assign(new Error('Your details changed. Reload them and try again.'), { status: 409 });
+    }
+    const { platform, handle, paidCents } = body;
+    const next = { revision: saved.revision + 1, details: { platform, handle, paidCents } };
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    return next;
+  }
+
+  async function profile(token, body) {
+    await session(token);
+    const key = 'offlineProfile:' + token;
+    const saved = JSON.parse(localStorage.getItem(key) || 'null') || { revision: 0, settings: {} };
+    if (body.action === 'load') return saved;
+    if (body.action !== 'save' || body.revision !== saved.revision) {
+      throw new Error('Reopen settings to load the latest changes.');
+    }
+    const next = { revision: saved.revision + 1, settings: body.settings };
+    localStorage.setItem(key, JSON.stringify(next));
+    return next;
+  }
+
+  window.OfflineAccess = Object.freeze({ activate, session, welcome, customerDetails, profile });
 })();

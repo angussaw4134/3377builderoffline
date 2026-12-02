@@ -9,16 +9,12 @@
   const listeners = new Set();
   const state = () => ({supported, enabled, busy, message: settingsMessage.textContent || ''});
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const decode = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-  const encode = value => btoa(String.fromCharCode(...new Uint8Array(value))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  function serialize(credential, registering) {
-    const r = credential.response;
-    const response = {clientDataJSON: encode(r.clientDataJSON)};
-    if (registering) { response.attestationObject = encode(r.attestationObject); response.transports = r.getTransports?.() || []; }
-    else { response.authenticatorData = encode(r.authenticatorData); response.signature = encode(r.signature); response.userHandle = r.userHandle ? encode(r.userHandle) : null; }
-    return {id: credential.id, rawId: encode(credential.rawId), type: credential.type, authenticatorAttachment: credential.authenticatorAttachment, clientExtensionResults: credential.getClientExtensionResults(), response};
-  }
-  const request = (action, body = {}) => demoRequest('/api/passkeys/' + action, {token: token(), ...body});
+  const native = window.Capacitor?.Plugins?.DeviceUnlock;
+  const request = async (action) => {
+    const account = token();
+    await window.OfflineAccess.session(account);
+    return native.perform({ action, account });
+  };
   function paint() {
     button.hidden = !supported || !demoActivated;
     $('passkey-login-label').textContent = enabled ? 'Use Face ID' : 'Set up Face ID';
@@ -26,7 +22,7 @@
     button.setAttribute('aria-label', enabled ? 'Use Face ID' : 'Set up Face ID');
     button.disabled = busy;
     setup.disabled = busy || !supported;
-    setup.textContent = 'Add another passkey'; setup.hidden = !enabled;
+    setup.hidden = true;
     remove.hidden = false; remove.disabled = busy || !supported;
     remove.textContent = enabled ? 'Face ID: On' : 'Face ID: Off';
     remove.setAttribute('aria-checked', String(enabled));
@@ -72,18 +68,10 @@
     const run = epoch, savedToken = token();
     const current = () => run === epoch && savedToken === token() && demoActivated;
     const output = registering && demoLoggedIn ? settingsMessage : message;
-    output.textContent = registering ? 'Follow your device’s prompt to create an AccessHub demo passkey.' : '';
+    output.textContent = 'Follow the Face ID prompt.';
     controller = new AbortController();
     try {
-      const action = registering ? 'register' : 'authenticate';
-      const options = await request(action + '/options');
-      if (!current()) return false;
-      options.challenge = decode(options.challenge);
-      if (registering) options.user.id = decode(options.user.id);
-      for (const item of options[registering ? 'excludeCredentials' : 'allowCredentials'] || []) item.id = decode(item.id);
-      const credential = await navigator.credentials[registering ? 'create' : 'get']({publicKey: options, signal: controller.signal});
-      if (!current() || !credential) return false;
-      const result = await request(action + '/verify', {credential: serialize(credential, registering)});
+      const result = await request(registering ? 'enroll' : 'authenticate');
       if (!current() || result.verified !== true) return false;
       enabled = true;
       output.textContent = '';
@@ -103,10 +91,11 @@
     if (!demoActivated || refreshedToken === token()) return;
     const run = epoch, savedToken = token(); refreshedToken = savedToken;
     try {
-      supported = window.isSecureContext && location.protocol !== 'file:' && !!window.PublicKeyCredential && !!navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      const status = native ? await request('status') : {};
       if (run !== epoch || savedToken !== token()) return;
-      if (!supported) {settingsMessage.textContent = 'Open the HTTPS website on a device with Face ID, Touch ID or a screen lock. PIN login is still available.';paint();return;}
-      enabled = (await request('status')).enabled;
+      supported = !!status.supported;
+      enabled = !!status.enabled;
+      settingsMessage.textContent = supported ? '' : 'Face ID is unavailable. Use your PIN.';
       if (run !== epoch || savedToken !== token()) return;
       paint();
       if ((window.SecuritySettings?.automaticFaceId() ?? true) && enabled && !automaticAttempt && !demoLoggedIn && pinScreen.classList.contains('active') && !document.hidden && !pinInput.value && !pinBusy) {
@@ -134,7 +123,7 @@
     if (!demoLoggedIn || busy) return;
     if (!enabled) { await ceremony(true); return; }
     busy=true;paint();const run=epoch, savedToken=token();
-    try {await request('remove');if(run===epoch && savedToken===token()){enabled=false;enrollAfterPin=false;message.textContent='';settingsMessage.textContent='Face ID is off. Use your PIN to log in. The saved passkey can be removed separately in your device’s password settings.';}}
+    try {await request('remove');if(run===epoch && savedToken===token()){enabled=false;enrollAfterPin=false;message.textContent='';settingsMessage.textContent='Face ID is off. Use your PIN to log in.';}}
     catch(error){if(run===epoch)settingsMessage.textContent=errorText(error);}
     finally{if(run===epoch){busy=false;paint();}}
   }

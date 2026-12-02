@@ -144,7 +144,7 @@
         <link rel="stylesheet" href="referrals.css?v=2">
         <link rel="stylesheet" href="admin-design.css?v=2">
         <link rel="stylesheet" href="admin-customers.css?v=1">
-        <link rel="stylesheet" href="customer-details.css?v=1">
+
     <link rel="stylesheet" href="fines-ui.css?v=9">
     <link rel="stylesheet" href="account-ui.css?v=3">
     <link rel="stylesheet" href="app-privacy.css?v=3">
@@ -883,10 +883,7 @@
             <!-- ===== SECRET EDIT OVERLAY ===== -->
             <div id="edit-modal-overlay">
                 <div id="edit-modal">
-                    <header class="christmas-menu-header">
-                        <svg class="christmas-tree" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><path d="m40 5 2.8 6 6.6.8-4.8 4.5 1.2 6.6-5.8-3.2-5.8 3.2 1.2-6.6-4.8-4.5 6.6-.8Z" fill="#f2d38a"/><path d="M36 62h8v12h-8z" fill="#b89766"/><path d="m40 20 16 19h-9l17 18H53l16 12H11l16-12H16l17-18h-9Z" fill="#64ba93"/><path d="m27 43 24 12m-28 4 29 6" fill="none" stroke="#f2d38a" stroke-width="2" stroke-linecap="round"/><g fill="#d95969"><circle cx="39" cy="33" r="3"/><circle cx="29" cy="52" r="3"/><circle cx="49" cy="60" r="3"/></g><g fill="#fff9eb"><circle cx="48" cy="45" r="2"/><circle cx="31" cy="63" r="2"/></g></svg>
-                        <div><p class="christmas-menu-eyebrow">Christmas edition</p><h2>Your settings</h2><p class="christmas-menu-caption">Acceshub always up since 15/10/2026</p></div>
-                    </header>
+                    <header class="lh-settings-header"><small>Larpit Hub v3</small><h2>Your settings</h2></header>
                     <label>Photo URL</label>
                     <div style="display:flex; gap:8px; align-items:center">
                         <input type="text" id="edit-photo" placeholder="images/licence-pic.svg" style="flex:1"/>
@@ -894,8 +891,8 @@
                         <button type="button" id="edit-photo-choose" style="background:#3a3f45; padding:8px 12px; border-radius:8px;">Choose Photo</button>
                     </div>
                     <p id="photo-upload-status" class="demo-settings-note" role="status" aria-live="polite">Photos are resized on this device before saving. Maximum upload: 20 MB.</p>
-                    <button type="button" id="edit-customer-details">Contact &amp; purchase details</button>
-                    <p class="demo-settings-note"><a href="faq.html" target="_blank" rel="noopener noreferrer" style="color:#ffc08c">Photo or saving problem? Open Help & FAQ ↗</a></p>
+
+
                     <img id="edit-photo-preview" alt="Selected demo photo preview" hidden style="width:84px;height:104px;object-fit:contain;border-radius:8px;margin-top:10px">
                     <label>Full Name</label>
                     <input type="text" id="edit-name"/>
@@ -909,7 +906,7 @@
                     <textarea id="edit-address" rows="2"></textarea>
                     <section class="demo-settings-section" aria-labelledby="signature-heading">
                         <h3 id="signature-heading">Signature preview</h3>
-                        <p class="demo-settings-note">Draw with your finger or mouse, or type below. Save displays your drawing in the labelled demo block. Cancel keeps the previous drawing.</p>
+                        <p class="demo-settings-note">Draw on the pad or type your signature. Save to keep it on this device.</p>
                         <label for="signature-text">Type signature (optional)</label>
                         <input id="signature-text" type="text" maxlength="80" autocomplete="off"/>
                         <canvas id="signature-pad" width="900" height="300" aria-label="Signature preview"></canvas>
@@ -917,19 +914,17 @@
                     </section>
                     <section class="demo-settings-section" aria-labelledby="passkey-settings-heading">
                         <h3 id="passkey-settings-heading">Face ID</h3>
-                        <p class="demo-settings-note">Use your device to unlock this demo. Your face and fingerprints stay on your device. Your PIN remains available.</p>
+                        <p class="demo-settings-note">Enable Face ID after signing in with your PIN.</p>
                         <button id="passkey-setup" type="button" hidden>Add another passkey</button>
                         <button id="passkey-remove" type="button" role="switch" aria-checked="false" aria-label="Face ID unlock" aria-describedby="passkey-settings-message">Face ID: Off</button>
                         <p id="passkey-settings-message" class="demo-settings-note" role="status" aria-live="polite"></p>
                     </section>
-                    <section class="demo-settings-section" aria-labelledby="account-email-heading">
-                        <h3 id="account-email-heading">Contact details</h3>
-                        <div class="settings-contact-grid"><div>
-                        <label for="settings-email">Email address</label>
-                        <input id="settings-email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" aria-describedby="settings-email-note"/>
-                        </div><div><label for="settings-phone">Mobile number</label><input id="settings-phone" type="tel" inputmode="tel" maxlength="32" autocomplete="tel" placeholder="04xx xxx xxx"/></div></div>
-                        <label for="settings-other-phone">Landline or international number (optional)</label><input id="settings-other-phone" type="tel" inputmode="tel" maxlength="32" autocomplete="off"/>
-                        <p id="settings-email-note" class="demo-settings-note">Signature and contact details are saved to your access profile on this website.</p>
+                    <section class="demo-settings-section session-contact">
+                        <h3>Session contact</h3>
+                        <p>Copy our ID and start a new conversation in Session.</p>
+                        <code class="session-id"></code>
+                        <div class="session-actions"><button type="button" class="copy-session">Copy ID</button><a href="https://getsession.org/download" target="_blank" rel="noopener noreferrer">Get Session</a></div>
+                        <span class="copy-result" role="status"></span>
                     </section>
                     <section class="demo-settings-section" aria-labelledby="change-pin-heading">
                         <h3 id="change-pin-heading">Change PIN</h3>
@@ -999,6 +994,16 @@ function changeDemoPin(value){
 async function demoRequest(url, body){
  if (url === "/api/activate") return window.OfflineAccess.activate(body.key);
  if (url === "/api/session") return window.OfflineAccess.session(body.token);
+ if (url === "/api/signature-warning") {
+   await window.OfflineAccess.session(body.token);
+   return { message: 'Your signature is saved on this device for this demo.' };
+ }
+ if (url === "/api/welcome-screen") return window.OfflineAccess.welcome(body.token);
+ if (url === "/api/customer-details") return window.OfflineAccess.customerDetails(body);
+ if (url === "/api/passkeys/status") {
+   await window.OfflineAccess.session(body.token);
+   return { enabled: false };
+ }
  const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
  const text=await response.text();let result;
  try{result=JSON.parse(text);}catch{throw new Error('The access service returned an invalid or empty response (HTTP '+response.status+'). Please contact the site administrator.');}
@@ -2018,41 +2023,23 @@ function licPulse(){
 </dialog>
 <script src="wallet-ownership.js?v=1"></script>
 <script src="migration-guard.js?v=2"></script>
-<dialog id="customer-details-dialog" closedby="none" aria-labelledby="customer-details-title" aria-describedby="customer-details-intro">
-  <div class="customer-details-top"><span>ACCESSHUB · TEST DEMO BUILD</span></div>
-  <h2 id="customer-details-title">Keep your access connected.</h2>
-  <p id="customer-details-intro">Enter your Snapchat or Instagram username and how much you paid. These details are saved with your key for the administrator to review.</p>
-  <p id="customer-details-status" role="status" aria-live="polite"></p>
-  <form id="customer-details-form" hidden>
-    <label for="customer-social-platform">Contact platform</label>
-    <select id="customer-social-platform"><option value="snapchat">Snapchat</option><option value="instagram">Instagram</option></select>
-    <label for="customer-social-handle">Your username</label>
-    <input id="customer-social-handle" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="65" placeholder="@your.username" required aria-describedby="customer-handle-help">
-    <small id="customer-handle-help">Use your exact username, not your display name or a profile link.</small>
-    <label for="customer-amount-paid">Amount paid (AUD)</label>
-    <input id="customer-amount-paid" type="text" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="e.g. 22.50" required aria-describedby="customer-paid-help">
-    <small id="customer-paid-help">Enter 0 if you received free access. This records your stated amount, not proof of payment.</small>
-    <div class="customer-details-warning"><strong>Check your spelling carefully.</strong><p>Replacement keys require correct details. If your username is misspelled, you will not receive a replacement until your details are corrected.</p></div>
-    <label class="customer-details-confirm"><input id="customer-details-confirm" type="checkbox" required><span>I have checked my username and amount paid.</span></label>
-    <button id="customer-details-save" type="submit">Save &amp; continue →</button>
-    <small>You can correct these later in Contact &amp; purchase details in the settings editor.</small>
-  </form>
-  <button id="customer-details-retry" type="button" hidden>Try again</button>
-</dialog>
+
 <link rel="stylesheet" href="welcome-screen.css?v=1">
 <dialog id="welcome-screen" aria-labelledby="welcome-title" aria-describedby="welcome-message">
-  <div class="welcome-brand">ACCESSHUB</div>
+  <div class="welcome-brand">Larpit Hub</div>
   <h2 id="welcome-title" tabindex="-1">Welcome</h2>
-  <p id="welcome-message"></p>
+  <p id="welcome-message" style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all"></p>
+  <div class="session-actions"><button type="button" class="copy-session">Copy ID</button><a href="https://getsession.org/download" target="_blank" rel="noopener noreferrer">Get Session</a></div>
+  <span class="copy-result" role="status"></span>
   <p id="welcome-status" role="status" aria-live="polite"></p>
   <button id="welcome-retry" type="button" hidden>Try again</button>
   <button id="welcome-continue" type="button" disabled>Continue →</button>
 </dialog>
 <script src="welcome-screen.js?v=1"></script>
-<script src="customer-details.js?v=3"></script>
+
 <link rel="stylesheet" href="highzone.css?v=31-day-1">
 <script src="highzone.js?v=31-day-1"></script>
 <link rel="stylesheet" href="app-motion.css?v=1">
 <script src="app-motion.js?v=1"></script>
-</body>
+<link rel="stylesheet" href="settings-v4.css"><script src="session-contact.js"></script></body>
 </html>

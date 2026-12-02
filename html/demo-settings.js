@@ -16,7 +16,7 @@ const DemoSettings = (() => {
     generation++;loading=null;revision=0;hydrated=false;close();editorReady=false;
     const current=localStorage.getItem('demoActivationToken')||'';
     saved={pin:current===owner?saved.pin:undefined};owner=current;
-    typed.value='';email.value='';phone.value='';otherPhone.value='';strokes=[];
+    typed.value='';strokes=[];
     persistCache(saved);render();renderCard();renderAccount();
   }
   function syncOwner(){if(owner!==(localStorage.getItem('demoActivationToken')||''))resetRemote();}
@@ -24,12 +24,9 @@ const DemoSettings = (() => {
     const token=localStorage.getItem('demoActivationToken')||'';
     if(!token||token!==owner)throw new Error('Your access changed. Reload this page before saving.');
     const run=generation;
-    const response=await fetch('/api/profile-settings',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...body}),signal:AbortSignal.timeout(15000)});
-    const result=await response.json();
-    if(run!==generation||token!==localStorage.getItem('demoActivationToken'))throw new Error('Your access changed. Reopen settings.');
-    if(!response.ok){
-      if(response.status===401||response.status===403)resetRemote();
-      throw new Error(result.error||'Could not save settings.');
+    const result = await window.OfflineAccess.profile(token, body);
+    if (run !== generation || token !== localStorage.getItem('demoActivationToken')) {
+      throw new Error('Your access changed. Reopen settings.');
     }
     return result;
   }
@@ -56,9 +53,6 @@ const DemoSettings = (() => {
   const canvas = document.getElementById('signature-pad');
   const context = canvas.getContext('2d');
   const typed = document.getElementById('signature-text');
-  const email = document.getElementById('settings-email');
-  const phone = document.getElementById('settings-phone');
-  const otherPhone = document.getElementById('settings-other-phone');
   const accountEmail = document.getElementById('account-email');
   const cardCanvas = document.getElementById('lic-drawing-preview');
   const cardButton = document.getElementById('lic-drawing-edit');
@@ -153,14 +147,11 @@ const DemoSettings = (() => {
     syncOwner();
     close(); editorReady=false; error.textContent = 'Loading saved settings…';
     const run=editorRun;
-    typed.value='';email.value='';phone.value='';otherPhone.value='';strokes=[];render();
+    typed.value='';strokes=[];render();
     try { await load(); } catch(e) { if(run===editorRun)error.textContent=e.message;return; }
     if(run!==editorRun)return;
     strokes = JSON.parse(JSON.stringify(Array.isArray(saved.signatureStrokes) ? saved.signatureStrokes : []));
     typed.value = saved.signatureText || ''; render();
-    email.value = typeof saved.email === 'string' ? saved.email : '';
-    phone.value = typeof saved.phone === 'string' ? saved.phone : '';
-    otherPhone.value = typeof saved.otherPhone === 'string' ? saved.otherPhone : '';
     editorReady=true;error.textContent='';
   }
   function validatePin(current, next, confirmation, existing) {
@@ -183,21 +174,10 @@ const DemoSettings = (() => {
     saving=true;
     try {
     // Save against the revision opened by this editor; never overwrite a newer server edit.
-    const nextEmail = email.value.trim();
-    const contact = {email: nextEmail, phone: phone.value.trim(), otherPhone: otherPhone.value.trim()};
-    email.value = nextEmail;
-    if (!email.checkValidity() || nextEmail.length > 254) {
-      error.textContent = 'Enter a valid email address, or leave it blank.';
-      email.focus();
-      email.scrollIntoView({block:'nearest'});
-      return false;
-    }
-    const contactMessage = contactError(contact);
-    if (contactMessage) { error.textContent = contactMessage; error.scrollIntoView({block:'nearest'}); return false; }
     const [current, next, confirmation] = pinFields.map(input => input.value);
     const message = validatePin(current, next, confirmation, getPin());
     if (message) { error.textContent = message; error.scrollIntoView({block:'nearest'}); return false; }
-    const update = {...saved, pin: next || getPin(), signatureText: typed.value, signatureStrokes: strokes, ...contact};
+    const update = {...saved, pin: next || getPin(), signatureText: typed.value, signatureStrokes: strokes};
     await saveRemote(update);
     renderCard(); renderAccount(); return true;
     } catch(e) {error.textContent=e.message;return false;}

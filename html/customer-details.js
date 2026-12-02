@@ -44,9 +44,9 @@
   $('edit-customer-details').addEventListener('click',()=>load(true));
   function onNavigate(name){
     if(name==='splash'||!authenticated()){checkedToken='';dismiss();return;}
-    if(checkedToken!==token())void load();
+    // Details can still be opened explicitly from account settings.
   }
   window.addEventListener('storage',event=>{if(event.key==='demoActivationToken'){checkedToken='';dismiss();}});
   window.CustomerDetails={onNavigate};
-  if(authenticated())void load();
+
 })();

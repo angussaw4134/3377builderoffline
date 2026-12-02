@@ -1,0 +1,20 @@
+#edit-modal-overlay #edit-modal {
+  box-sizing: border-box; width: min(100%, 460px); max-height: 88svh;
+  overflow: auto; padding: clamp(18px,5vw,30px); border: 1px solid #373737;
+  border-radius: 16px; background: #101010; color: #f2f2f2;
+  font-family: system-ui,sans-serif; box-shadow: 0 18px 75px #0008;
+}
+#edit-modal .lh-settings-header { margin-bottom: 24px; }
+.lh-settings-header small { color: #aaa; font-size: .85rem; }
+#edit-modal .lh-settings-header h2 { margin: 4px 0; font-size: 2.4rem; letter-spacing: -.06em; color: white; }
+#edit-modal .demo-settings-section { background: transparent; border: 0; border-top: 1px solid #363636; padding: 20px 0; border-radius: 0; }
+#edit-modal label { color: #ccc; }
+#edit-modal input, #edit-modal textarea { box-sizing: border-box; background: #191919; color: white; border: 1px solid #454545; border-radius: 6px; padding: 10px; font-size: 16px; }
+#edit-modal .actions button, #edit-modal .demo-settings-section button { border-radius: 6px; padding: 10px 14px; background: #252525; color: white; border: 1px solid #444; }
+#edit-modal #edit-save { background: #f5f5f5; color: #111; }
+#edit-modal #signature-pad { width: 100%; height: auto; touch-action: none; border-radius: 8px; background: white; }
+.session-id { display:block; user-select:all; -webkit-user-select:all; overflow-wrap:anywhere; padding:12px; background:#202020; border-radius:6px; }
+.session-actions { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:12px 0; }
+.session-actions a { color:inherit; text-decoration:underline; }
+.session-actions button { font:inherit; touch-action:manipulation; }
+.copy-result { font-size:.875rem; }

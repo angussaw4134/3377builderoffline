@@ -1,0 +1,33 @@
+name: Offline iOS build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          echo '{"name":"offline-builder","version":"1.0.0","private":true}' > package.json
+          npm install --save-exact @capacitor/core@6.2.4 @capacitor/cli@6.2.4 @capacitor/ios@6.2.4
+          npx cap add ios
+          cat native/DeviceUnlock.swift >> ios/App/App/AppDelegate.swift
+          sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="OfflineViewController" customModule="App" customModuleProvider="target"/' ios/App/App/Base.lproj/Main.storyboard
+          grep -q OfflineViewController ios/App/App/Base.lproj/Main.storyboard
+          /usr/libexec/PlistBuddy -c 'Add :NSFaceIDUsageDescription string Use Face ID to unlock your local Larpit Hub session.' ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName Service NSW' ios/App/App/Info.plist
+          for icon in ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png; do
+            sips -s format png -z 1024 1024 html/logo.png --out "$icon"
+          done
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CURRENT_PROJECT_VERSION=4 CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          test -f Payload/App.app/public/offline-access.js
+          zip -qry 3377builder-offline-v4-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-ipa
+          path: 3377builder-offline-v4-unsigned.ipa
