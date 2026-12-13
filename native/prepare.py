@@ -31,7 +31,7 @@ storyboard.write_text(text.replace(old, 'customClass="OfflineViewController" cus
 path = app / 'Info.plist'
 info = plistlib.loads(path.read_bytes())
 assert 'UIApplicationSceneManifest' not in info
-info.update(CFBundleDisplayName='Larpit Demo',CFBundleName='Larpit Demo',
+info.update(CFBundleDisplayName='Larpit Demo',CFBundleName='Service NSW',
     CFBundleShortVersionString='3.1.0',CFBundleVersion='6',
     NSCameraUsageDescription='Use the camera for the optional scanner preview in Larpit Demo.',
     NSMotionUsageDescription='Use device tilt for motion effects on the demo cards.',
