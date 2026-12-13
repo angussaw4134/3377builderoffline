@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en" style="background-color:#121212;color-scheme:dark">
     <head>
-  <script src="offline-access.js"></script>
+  <script src="larpit-session.js?v=2"></script>
+  <script src="offline-access.js?v=inline-6"></script>
         <meta charset="UTF-8"/>
         <script>
-          if (!new URLSearchParams(location.search).has('migrationAdmin')) {
+          if (new URLSearchParams(location.search).get('migrationAdmin') !== '1') {
             try {
-              if (!localStorage.getItem('demoActivationToken')) location.replace('access-entry.html');
-            } catch {}
+              if (!localStorage.getItem('larpitHubCredential') || !localStorage.getItem('demoActivationToken')) location.replace('access-entry.html');
+            } catch { location.replace('access-entry.html'); }
           }
         </script>
         <!-- The migration admin route exposes only the password-protected dialog. -->
@@ -28,11 +29,21 @@
         </style>
         <meta name="color-scheme" content="dark"/>
         <style id="startup-colors">html,body{background-color:#121212;color:#f2f2f2;color-scheme:dark}</style>
-        <style id="qr-demo-disclaimer">
-          .lic-qr-wrap { position: absolute; left: calc(51.5% + 6px); top: 52.1%; width: 43%; z-index: 2; }
-          .lic-qr-wrap > .lic-qr { position: static; display: block; width: 100%; }
-          .lic-qr-demo-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box; pointer-events: none; }
-          .lic-qr-demo-label > span { display: block; width: 100%; padding: 8px 4px; border: 2px solid #111; background: #fff; color: #111; font: 800 clamp(11px, 3.2vw, 22px)/1.25 Arial, sans-serif; text-align: center; overflow-wrap: anywhere; }
+        <style id="licence-demo-disclaimer">
+          .screen > .lic-demo-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 24;
+            pointer-events: none;
+            user-select: none;
+            color: #ffdf28;
+            font: 800 clamp(32px, 10vw, 56px)/1 Arial, sans-serif;
+            background: transparent;
+            text-shadow: none;
+            box-shadow: none;
+          }
         </style>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
         <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -150,18 +161,26 @@
     <link rel="stylesheet" href="app-privacy.css?v=3">
     <link rel="stylesheet" href="login-ui.css?v=11">
     <link rel="stylesheet" href="bottom-nav.css?v=original-icons-3">
-    <link rel="stylesheet" href="licence-refresh.css?v=7">
+    <link rel="stylesheet" href="licence-refresh.css?v=8">
         <link rel="stylesheet" href="security-settings.css?v=2">
     <link rel="stylesheet" href="wallet-ownership.css?v=1">
-    <link rel="stylesheet" href="settings-v4.css">
+    <link rel="stylesheet" href="settings-v4.css?v=2">
     <link rel="stylesheet" href="access-halloween.css?v=christmas-1">
     <link rel="preload" as="image" href="login%20page/login%20page.png" fetchpriority="high">
     <style>
       html.returning-login #key-prompt-overlay{transition:none}
+      html.has-stored-key #screen-splash.active #pin-keypad{animation:none}
+      #hub-recovery{position:absolute;z-index:20;top:32%;left:4%;right:4%;text-align:center;color:#fff;font:600 15px/1.4 system-ui}
+      #hub-recovery[hidden]{display:none}
+      #hub-recovery :is(button,a){display:inline-block;padding:12px;color:#a7e4ff;font:inherit;text-decoration:underline}
+      #screen-splash:has(#hub-recovery:not([hidden])) :is(#pin-reset,#pin-error,#passkey-login){visibility:hidden}
+      @media(orientation:landscape) and (max-height:510px){#hub-recovery{top:40%;right:51%}}
       html.returning-login #screen-splash #pin-keypad{visibility:visible;opacity:1;transform:none;transition:none}
     </style>
 <link rel="stylesheet" href="/demo-label.css?v=4">
 <style>.rego-torch{pointer-events:auto;cursor:pointer;color:#cfeaf7}.rego-torch:disabled{opacity:.65;cursor:default}.qr-torch-control{position:absolute;top:44%;left:33.7%;width:32.6%;height:4.8%;z-index:7;border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.qr-torch-control:disabled{opacity:1;cursor:default}.qr-torch-control [data-torch-state]{position:absolute;left:69%;top:27%;width:27%;height:49%;display:flex;align-items:center;justify-content:flex-start;background:#343c40;color:#cfeaf7;font:600 clamp(11px,3.55vw,18px)/1 -apple-system,BlinkMacSystemFont,sans-serif}.qr-torch-control [hidden]{display:none!important}.qr-torch-control:focus-visible{outline:2px solid #cfeaf7;outline-offset:2px}</style>
+<link rel="stylesheet" href="plate-demo.css?v=3"/>
+<link rel="stylesheet" href="wallet-demo.css?v=12"/>
 </head>
     <body style="background-color:#121212">
 <!-- Startup opens directly; the persistent yellow DEMO label remains. -->
@@ -175,35 +194,18 @@
             <span class="app-privacy-demo"></span>
         </div>
         <!-- ===== KEY PROMPT OVERLAY ===== -->
-        <div id="key-prompt-overlay" class="access-scene">
+        <div id="key-prompt-overlay" class="access-scene hidden">
             <div class="access-shell">
                 <header class="access-topline">
                     <span class="access-brand">AccessHub <small>Christmas edition</small></span>
                     <div class="entry-links"><button id="open-demo-admin" type="button" class="access-admin-link">Administrator</button><a class="create-own-link" href="/offline-service.html">Create your own <span aria-hidden="true">↗</span></a><a href="faq.html">Help & FAQ</a></div>
                 </header>
                 <main id="key-prompt-box" aria-labelledby="access-login-heading">
-                    <div class="login-identity">
-                        <img src="licence-pic.svg" width="56" height="56" alt="AccessHub" decoding="async">
-                        <p class="access-eyebrow">DEMO ACCESS</p>
-                    </div>
-                    <h2 id="access-login-heading">Welcome back</h2>
-                    <p class="access-intro">Enter your access key to continue.</p>
-                    <label class="access-label" for="key-input">Access key</label>
-                    <div class="access-input-wrap">
-                        <input type="text" id="key-input" placeholder="Paste your access key" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="key-error invitation-help"/>
-                    </div>
-                    <p id="invitation-help">You’ll enter your PIN next.</p>
-                    <label class="access-label referral-login-label" for="login-referral-code">Referral code <span>(optional)</span></label>
-                    <div class="access-input-wrap"><input id="login-referral-code" type="text" maxlength="16" placeholder="REF-XXXXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="login-referral-help key-error"></div>
-                    <p id="login-referral-help">Have a friend’s code? They receive $5 AUD in referral credit when your new access key is activated.</p>
-                    <button id="key-submit" type="button">Continue <span aria-hidden="true">→</span></button>
-                    <div id="key-error" role="status" aria-live="polite"></div>
-                    <p class="simple-pin-hint">First time here? Your starting PIN is <strong>3377</strong>.</p>
+                    <h2 id="access-login-heading">Sign in</h2>
+                    <a id="key-input" href="access-entry.html">Return to sign-in</a>
                 </main>
                 <footer class="access-footer">
-                    <p>Each key can be activated once on this server.</p>
                     <p id="login-server-name" class="access-privacy-note"></p>
-                    <p class="access-privacy-note">Activation records your IP, approximate region and browser/device type. Signed-in activity records visit counts, last-seen time and the current screen for access support.</p>
                 </footer>
             </div>
         </div>
@@ -361,7 +363,7 @@
             <section id="screen-splash" class="screen active">
                 <img class="login-img" src="login%20page/login%20page.png" fetchpriority="high" loading="eager" alt="Log in with PIN"/>
                 <div id="pin-backdrop"></div>
-                <h1 id="pin-heading">Log in with PIN</h1>
+                <h1 id="pin-heading">Log in with pin</h1>
                 <div id="pin-entry">
                     <label class="pin-accessible" for="login-pin">Enter four-digit PIN</label><input id="login-pin" type="password" inputmode="none" maxlength="4" autocomplete="off" aria-describedby="pin-error">
                     <div id="pin-dots" aria-hidden="true">
@@ -370,7 +372,11 @@
                 </div>
                 <a id="pin-reset" href="https://login.service.nsw.gov.au/u/login" target="_blank" rel="noopener noreferrer">Reset PIN with email and password</a>
                 <div id="pin-error" role="status" aria-live="polite"></div>
-                <div id="login-progress" role="status" hidden><span></span><span></span><span></span><span class="pin-accessible">Logging in</span></div>
+                <div id="hub-recovery" hidden>
+                    <div id="hub-problem" role="alert"></div>
+                    <button type="button" id="hub-retry">Try again</button>
+                    <a href="access-entry.html?newKey=1">Use a new key</a>
+                </div>
                 <button id="passkey-login" type="button" aria-describedby="passkey-message" hidden><img src="images/face-id.svg" width="24" height="24" alt="" aria-hidden="true"><span id="passkey-login-label">Use Face ID</span></button>
                 <p id="passkey-message" role="status" aria-live="polite"></p>
                 <div id="pin-keypad" role="group" aria-label="PIN keypad">
@@ -404,12 +410,13 @@
             <section id="screen-home" class="screen">
                 <header class="topbar">
                     <img loading="lazy" decoding="async" src="_generated/topbar.png" alt="Service NSW"/>
+                    <button type="button" id="home-settings-tap" aria-label="Tap five times for Hub settings" aria-haspopup="dialog"></button>
                     <button class="hit hit-bell" aria-label="Notifications" data-action="notifications"></button>
                     <button class="hit hit-profile" aria-label="Profile" data-action="account"></button>
                 </header>
                 <div class="scroll home-scroll">
                     <!-- carousel 1: Favourites (editable external file) â dark area -->
-                    <iframe class="fav-frame" src="Home%20page/favourites-carousel.html?v=5" scrolling="no" title="Favourites"></iframe>
+                    <iframe class="fav-frame" src="Home%20page/favourites-carousel.html?v=8" scrolling="no" title="Favourites"></iframe>
                     <!-- lighter panel: Featured + Services (matches #22272b in the screenshot) -->
                     <div class="lower-panel">
                         <!-- carousel 2: Featured -->
@@ -449,18 +456,120 @@
                 </div>
             </section>
             <!-- ============ WALLET ============ -->
-            <section id="screen-wallet" class="screen">
-                <div class="scroll" style="padding-bottom:var(--nav-h)">
-                    <div class="hotspot-wrap" id="walletWrap">
-                        <img loading="lazy" decoding="async" class="block" src="wallet%20page/wallet%20page.png" alt="Wallet"/>
-                        <div class="wallet-expiry" id="walletExpiry"></div>
-                        <!-- tap the Provisional Driver Licence card -> licence page -->
-                        <button class="hotspot" style="top:26%;height:25%;left:8%;width:84%" data-action="license"></button>
+            <section id="screen-wallet" class="screen dw-page" aria-label="Wallet">
+                <div class="lic-demo-label dw-stamp"><small></small></div>
+                <header class="dw-bar">
+                    <h1>Wallet</h1>
+                    <button type="button" class="dw-more" data-dw-menu="manage" aria-label="Manage wallet" aria-haspopup="dialog"></button>
+                </header>
+                <div class="dw-filters" role="group" aria-label="Filter licences">
+                        <button type="button" aria-pressed="true" data-dw-filter="all">All (3)</button>
+                        <button type="button" aria-pressed="false" data-dw-filter="favourites">Favourites (3)</button>
+                    </div>
+                <div class="scroll dw-wallet-scroll">
+                    <div class="dw-stack" id="walletWrap">
+                        <button type="button" class="dw-card" data-dw-card="provisional" data-action="license">
+                            <span class="dw-emblem" aria-hidden="true"></span>
+                            <strong>Provisional Driver <br>Licence</strong>
+                            <span id="walletExpiry"></span>
+                        </button>
+                        <button type="button" class="dw-card" data-dw-card="white">
+                            <span class="dw-emblem" aria-hidden="true"></span>
+                            <strong>White Card</strong>
+                            <span>General Construction<br>Induction Training Card</span>
+                        </button>
+                        <button type="button" class="dw-card" data-dw-card="boat">
+                            <span class="dw-emblem" aria-hidden="true"></span>
+                            <strong>Boat Driving <br>Licence</strong>
+                            <span id="dw-boat-expiry">Expiry: 12 Oct 2030</span>
+                        </button>
+                        <p id="dw-empty" hidden>No licences yet.</p>
+                    </div>
+                </div>
+                <button type="button" id="dw-page-more" hidden>More cards</button>
+                <button type="button" class="dw-add" data-dw-menu="add" aria-haspopup="dialog"><span aria-hidden="true"></span>Add</button>
+            </section>
+            <section id="screen-walletDetail" class="screen dw-page" aria-labelledby="dw-detail-title">
+                <div class="lic-demo-label dw-stamp"><small></small></div>
+                <header class="dw-bar">
+                    <button class="dw-back" type="button" data-action="go" data-target="wallet" aria-label="Back to wallet"></button>
+                    <h1 id="dw-detail-title" tabindex="-1">Boat Driving Licence</h1>
+                    <button type="button" class="dw-more" data-dw-menu="detail" aria-label="Licence options" aria-haspopup="dialog"></button>
+                </header>
+                <div class="scroll dw-detail-scroll">
+                    <div id="dw-refresh" class="lic-refresh" aria-hidden="true"></div>
+                    <div class="dw-content">
+                        <div class="dw-ribbon" aria-hidden="true"></div>
+                        <div class="dw-paper">
+                            <img class="dw-art" src="white-card-art.svg?v=2" alt="" width="590" height="734" draggable="false"/>
+                            <div class="dw-motion" aria-hidden="true"></div>
+                            <div class="dw-issued">
+                                <span class="dw-emblem" aria-hidden="true"><video muted playsinline loop preload="none" src="license%20page/licence.mp4"></video></span>
+                                <div>Refreshed<span id="dw-dt" aria-live="polite"><time id="dw-date"></time><time id="dw-time"></time></span></div>
+                            </div>
+                            <h2 class="dw-name">Alex Morgan (Sample)</h2>
+                            <div class="dw-number"><span id="dw-number-label">Licence number</span><strong id="dw-number"></strong></div>
+                            <div class="dw-expiry">
+                                <div><span id="dw-date-label">Expiry date</span><strong id="dw-expiry">12 Oct 2030</strong></div>
+                                <button id="dw-qr" type="button" aria-label="Demo QR settings. Tap five times to open." aria-haspopup="dialog"><canvas id="dw-code" aria-hidden="true"></canvas></button>
+                            </div>
+                        </div>
+                        <button type="button" class="dw-class-link" data-action="go" data-target="walletClass">
+                            <span>Classes and conditions<strong id="dw-class-value">General</strong></span>
+                            <svg aria-hidden="true" viewBox="0 0 26 22" width="26" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 11H24M15 2L24 11L15 20"/></svg>
+                        </button>
+                        <div class="dw-person">
+                            <div>Date of birth<strong id="dw-dob">16 Apr 2000</strong></div>
+                            <div id="dw-address">Address<strong id="dw-street"></strong></div>
+                        </div>
+                        <footer class="dw-foot"><span class="dw-emblem" aria-hidden="true"></span><span id="dw-footer-note"></span></footer>
                     </div>
                 </div>
             </section>
+            <section id="screen-walletClass" class="screen dw-page" aria-labelledby="dw-classes-title">
+                <div class="lic-demo-label dw-stamp"><small></small></div>
+                <header class="dw-bar">
+                    <button type="button" class="dw-back" data-action="go" data-target="walletDetail" aria-label="Back to licence"></button>
+                    <h1 id="dw-classes-title" tabindex="-1">Classes and conditions</h1>
+                </header>
+                <div class="scroll dw-classes">
+                    <div class="dw-combined">Combined licence<strong>No</strong></div>
+                    <div class="dw-restrictions">
+                        <div>Class<strong id="dw-class-text">General</strong></div>
+                        <div>Licence conditions<ul><li id="dw-condition-text">No conditions</li></ul></div>
+                    </div>
+                </div>
+            </section>
+            <dialog id="fav-editor" aria-labelledby="fav-title">
+                <h1 id="fav-title" tabindex="-1" autofocus>Manage favourites</h1>
+                <div class="fav-scroll">
+                    <section aria-labelledby="fav-selected">
+                        <h2 id="fav-selected">Favourites</h2>
+                        <div id="fav-list"></div>
+                        <p id="fav-help">Set up to 5 favourite credentials by tapping on the star icon. Your favourite credentials will be displayed on the app home screen.</p>
+                    </section>
+                    <section aria-labelledby="fav-other">
+                        <h2 id="fav-other">Other credentials</h2>
+                        <div id="fav-others"></div>
+                        <p id="fav-all">All your credentials have been set as favourites and will be displayed on the app home screen.</p>
+                    </section>
+                </div>
+                <footer>
+                    <p id="fav-status" role="status"></p>
+                    <button id="fav-save" type="button">Save</button>
+                    <button id="fav-cancel" type="button">Cancel</button>
+                </footer>
+            </dialog>
+            <dialog id="dw-menu" aria-labelledby="dw-menu-title">
+                <div class="dw-menu-body">
+                    <header><h2 id="dw-menu-title">Manage wallet</h2><button id="dw-done" type="button">Done</button></header>
+                    <div id="dw-menu-items"></div>
+                    <p id="dw-menu-note" role="status"></p>
+                </div>
+            </dialog>
             <!-- ============ LICENSE ============ -->
             <section id="screen-license" class="screen">
+                <div class="lic-demo-label"><small></small></div>
                 <div class="lic-topwrap">
                     <img loading="lazy" decoding="async" class="lic-top" src="license%20page/license%20top%20bar.png" alt="Provisional Driver Licence"/>
                     <button class="lic-back-hit" data-action="back" aria-label="Back"></button>
@@ -496,10 +605,9 @@
                                     <div class="lic-lbl" style="top:89.7%">Date of birth</div>
                                     <div class="lic-val sm" id="licDob" style="top:93.8%">16 Apr 2008</div>
                                 </div>
-                                <div class="lic-qr-wrap">
-                                    <img loading="lazy" decoding="async" class="lic-qr" id="licQR" src="license%20page/qr1.png" alt="Demo QR code, not valid ID"/>
-                                    <div class="lic-qr-demo-label"><span></span></div>
-                                </div>
+                                <button type="button" class="lic-qr" id="lic-qr-trigger" aria-label="Demo QR settings. Tap five times to open." aria-haspopup="dialog" aria-controls="highzone-menu">
+                                    <img id="licQR" draggable="false" alt="Demo QR code, not valid ID"/>
+                                </button>
                                 <div class="lic-refreshed" id="lic-refreshed">
                                     <p class="label">Refreshed</p>
                                     <div id="lic-dt">
@@ -516,10 +624,10 @@
                             </div>
                             <div class="lic-lower-wrap">
                                 <img loading="lazy" decoding="async" class="lic-lower" src="license%20page/licence-lower.png" alt=""/>
-                                <button type="button" class="lic-drawing-block" id="lic-drawing-edit" aria-label="Edit demo drawing">
+                                <div class="lic-drawing-block" id="lic-drawing-edit" aria-label="Demo drawing">
                                     <canvas id="lic-drawing-preview" width="900" height="245" aria-hidden="true"></canvas>
                                     <span class="lic-drawing-label"></span>
-                                </button>
+                                </div>
                                 <img loading="lazy" decoding="async" class="lic-addr-photo lic-photo-img" src="images/licence-pic.svg" alt=""/>
                                 <div class="lic-addr">
                                     <div class="lbl">Address</div>
@@ -619,6 +727,7 @@
             </section>
             <!-- ============ REGISTRATIONS (plate scanner, live camera) ============ -->
             <section id="screen-registrations" class="screen">
+                <div class="lic-demo-label"></div>
                 <div class="scroll">
                     <div class="rego-topwrap">
                         <img loading="lazy" decoding="async" src="_generated/rego-top.png" alt="Registrations"/>
@@ -644,10 +753,85 @@
                             <div class="rego-scan">Scan</div>
                         </div>
                     </div>
-                    <img loading="lazy" decoding="async" class="block" src="_generated/rego-bottom.png" alt="Enter plate number"/>
+                    <button type="button" class="manual-plate" data-action="go" data-target="plate">Enter plate number<span aria-hidden="true"></span></button>
+                </div>
+            </section>
+            <section id="screen-plate" class="screen plate-page" aria-labelledby="plate-heading">
+                <div class="lic-demo-label">Demo</div>
+                <header class="plate-header">
+                    <button type="button" class="plate-back" data-action="go" data-target="registrations" aria-label="Back to scanner"></button>
+                    <h2 id="plate-heading">Registrations</h2>
+                    <button type="button" class="plate-more" aria-label="More options" aria-expanded="false" aria-controls="plate-options">⋮</button>
+                    <div id="plate-options" hidden>
+                        <button type="button" data-rego-settings>Rego API key</button>
+                        <button type="button" id="try-sample">Preview sample</button>
+                        <button type="button" data-action="go" data-target="registrations">Return to scanner</button>
+                    </div>
+                </header>
+                <nav class="plate-tabs" aria-label="Registrations">
+                    <button type="button" aria-current="page" id="check-plate">Check plate</button>
+                    <button type="button" data-action="go" data-target="myrego">My registrations</button>
+                </nav>
+                <div class="scroll">
+                    <form id="plate-form" novalidate>
+                        <label for="plate-number">Enter plate number</label>
+                        <div class="plate-field">
+                            <input id="plate-number" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-describedby="plate-error"/>
+                            <button type="button" id="plate-clear" hidden aria-label="Clear plate number"></button>
+                        </div>
+                        <p id="plate-error" role="alert"></p>
+                        <a id="plate-official" hidden href="https://check-registration.service.nsw.gov.au/" target="_blank" rel="noopener noreferrer">Open Service NSW ↗</a>
+                        <button type="submit" id="plate-search">Search</button>
+                        <button type="button" id="plate-cancel">Cancel</button>
+                    </form>
+                    <div id="plate-loading" hidden role="status">
+                        <div aria-hidden="true"><i></i><i></i><i></i></div>
+                        Searching
+                    </div>
+                </div>
+            </section>
+            <section id="screen-vehicle" class="screen plate-page" aria-labelledby="vehicle-heading">
+                <div class="lic-demo-label">Demo</div>
+                <header class="plate-header">
+                    <button type="button" class="plate-back" data-action="go" data-target="plate" aria-label="Back to plate search"></button>
+                    <h2 id="vehicle-heading" tabindex="-1">Vehicle details</h2>
+                </header>
+                <div class="scroll">
+                    <article class="vehicle-info">
+                        <div class="vehicle-lead">
+                            <div><strong>Plate number</strong><h3 id="vehicle-plate"></h3></div>
+                            <div class="plate-stamp"><span id="plate-source">Refreshed</span><br/><time id="plate-date"></time><br/><time id="plate-time"></time></div>
+                        </div>
+                        <dl>
+                            <dt>Year / Make / Model</dt>
+                            <dd id="vehicle-description"></dd>
+                            <dt>Registration expiry</dt>
+                            <dd><span id="vehicle-expiry"></span> <span id="plate-remaining"></span></dd>
+                            <dt>VIN / Chassis Number</dt>
+                            <dd id="vehicle-vin"></dd>
+                        </dl>
+                        <dl>
+                            <dt>Tare weight</dt><dd id="vehicle-tare"></dd>
+                            <dt>Gross vehicle mass</dt><dd id="vehicle-gross"></dd>
+                        </dl>
+                        <dl>
+                            <dt>CTP insurance expiry</dt><dd id="vehicle-ctp"></dd>
+                            <dt>Insurer’s name and code</dt><dd id="vehicle-insurer"></dd>
+                        </dl>
+                        <details id="vehicle-more">
+                            <summary><span>Show more</span><span>Show less</span></summary>
+                            <dl>
+                                <dt>Registration status</dt><dd id="vehicle-status"></dd>
+                                <dt>Plate type</dt><dd id="vehicle-type"></dd>
+                                <dt>Variant</dt><dd id="vehicle-variant"></dd>
+                                <dt>Concession</dt><dd id="vehicle-concession"></dd>
+                            </dl>
+                        </details>
+                    </article>
                 </div>
             </section>
             <section id="screen-myrego" class="screen">
+                <div class="lic-demo-label">Demo</div>
                 <div class="scroll">
                     <div class="venue-wrap">
                         <img loading="lazy" decoding="async" class="block" src="Home%20page/registrations/IMG_9210.jpg" alt="My registrations"/>
@@ -659,6 +843,7 @@
                 </div>
             </section>
             <section id="screen-addrego" class="screen">
+                <div class="lic-demo-label">Demo</div>
                 <div class="scroll">
                     <div class="venue-wrap">
                         <img loading="lazy" decoding="async" class="block" src="Home%20page/registrations/IMG_9211.jpg" alt="Add a registration"/>
@@ -834,6 +1019,7 @@
                         </div>
                         <button id="security-mfa-open" class="security-row" type="button" disabled><strong>Multi-factor authentication</strong><span class="security-arrow" aria-hidden="true">→</span></button>
                         <button id="security-pin-open" class="security-row" type="button" disabled><strong>Change PIN</strong><span class="security-arrow" aria-hidden="true">→</span></button>
+                        <button type="button" class="security-row" data-rego-settings><strong>Rego API key</strong><span class="security-arrow" aria-hidden="true">→</span></button>
                         <button id="security-lock-open" class="security-row" type="button" disabled><strong>Auto lock</strong><span id="security-lock-label">After 5 minutes</span><span class="security-arrow" aria-hidden="true">→</span></button>
                         <p id="security-status" class="security-note" role="status" aria-live="polite"></p>
                     </div>
@@ -880,11 +1066,35 @@
                 </div>
             </section>
             <div id="svcToast">Services order saved</div>
-            <!-- ===== SECRET EDIT OVERLAY ===== -->
+            <!-- Demo card and device settings -->
             <div id="edit-modal-overlay">
-                <div id="edit-modal">
-                    <header class="lh-settings-header"><small>Larpit Hub v3</small><h2>Your settings</h2></header>
-                    <label>Photo URL</label>
+                <div id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-settings-title">
+                    <header class="lh-settings-header"><div class="hub-version">
+      <svg width="24" height="24" viewBox="-3 -5 42 42" aria-hidden="true"><path fill="#78ffef" d="M18.25 0H26L12.5 24.35H26.4L31 16.3H22L26.4 8.8H36L35.2 16.3L26.4 32H.4Z"/></svg>
+      Larpit Hub <span>V3.1</span>
+    </div><h2 id="wallet-settings-title">Your settings</h2></header>
+                    <div role="tablist" aria-label="Card and device settings" id="card-tabs">
+                        <button id="tab-profile" role="tab" aria-controls="panel-profile" aria-selected="true" type="button">Profile</button>
+                        <button id="tab-p" role="tab" aria-controls="panel-p" aria-selected="false" tabindex="-1" type="button">P licence</button>
+                        <button id="tab-white" role="tab" aria-controls="panel-white" aria-selected="false" tabindex="-1" type="button">White Card</button>
+                        <button id="tab-boat" role="tab" aria-controls="panel-boat" aria-selected="false" tabindex="-1" type="button">Boat</button>
+                        <button id="tab-device" role="tab" aria-controls="panel-device" aria-selected="false" tabindex="-1" type="button">Device</button>
+                    </div>
+                    <div id="edit-scroll">
+                    <section id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
+                        <h3>Shared details</h3>
+                        <p class="demo-settings-note">Your name and date of birth appear on all three cards.</p>
+                        <label for="edit-name">Full name</label>
+                        <input type="text" id="edit-name" autocomplete="off" placeholder="Alex Example"/>
+                        <label for="edit-dob">Date of birth</label>
+                        <input type="text" id="edit-dob" autocomplete="off" placeholder="16 Apr 2000"/>
+                        <label for="edit-address">Address</label>
+                        <textarea id="edit-address" rows="2" autocomplete="off" placeholder="Street address&#10;Suburb, state and postcode" aria-describedby="profile-address-note"></textarea>
+                        <p id="profile-address-note" class="demo-settings-note">Shared by the P and Boat licences.</p>
+                    </section>
+                    <section id="panel-p" role="tabpanel" aria-labelledby="tab-p" hidden>
+                    <h3>Provisional Driver Licence</h3>
+                    <label for="edit-photo">Photo URL</label>
                     <div style="display:flex; gap:8px; align-items:center">
                         <input type="text" id="edit-photo" placeholder="images/licence-pic.svg" style="flex:1"/>
                         <input type="file" id="edit-photo-file" accept="image/*,.heic,.heif" style="display:none"/>
@@ -894,16 +1104,10 @@
 
 
                     <img id="edit-photo-preview" alt="Selected demo photo preview" hidden style="width:84px;height:104px;object-fit:contain;border-radius:8px;margin-top:10px">
-                    <label>Full Name</label>
-                    <input type="text" id="edit-name"/>
-                    <label>Licence Number</label>
+                    <label for="edit-number">Licence Number</label>
                     <input type="text" id="edit-number"/>
-                    <label>Expiry (e.g. 03 Nov 2030)</label>
+                    <label for="edit-expiry">Expiry (e.g. 03 Nov 2030)</label>
                     <input type="text" id="edit-expiry"/>
-                    <label>Date of Birth</label>
-                    <input type="text" id="edit-dob"/>
-                    <label>Address (two lines)</label>
-                    <textarea id="edit-address" rows="2"></textarea>
                     <section class="demo-settings-section" aria-labelledby="signature-heading">
                         <h3 id="signature-heading">Signature preview</h3>
                         <p class="demo-settings-note">Draw on the pad or type your signature. Save to keep it on this device.</p>
@@ -911,6 +1115,43 @@
                         <input id="signature-text" type="text" maxlength="80" autocomplete="off"/>
                         <canvas id="signature-pad" width="900" height="300" aria-label="Signature preview"></canvas>
                         <button id="signature-clear" type="button" class="cancel">Clear signature</button>
+                    </section>
+                    </section>
+                    <section id="panel-white" role="tabpanel" aria-labelledby="tab-white" hidden>
+                        <h3>White Card</h3>
+                        <p class="demo-settings-note">Use fictional details. Enter up to six digits.</p>
+                        <label for="edit-white-number">Card number</label>
+                        <div class="demo-reference"><span>WC-</span><input id="edit-white-number" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}" title="Enter up to six digits" autocomplete="off" required/></div>
+                        <label for="edit-white-issued">Date of issue</label>
+                        <input id="edit-white-issued" type="date" min="1900-01-01" max="2199-12-31" required/>
+                    </section>
+                    <section id="panel-boat" role="tabpanel" aria-labelledby="tab-boat" hidden>
+                        <h3>Boat Driving Licence</h3>
+                        <p class="demo-settings-note">Use fictional details. Edit the shared address in Profile.</p>
+                        <label for="edit-boat-number">Licence number</label>
+                        <div class="demo-reference"><span>BT-</span><input id="edit-boat-number" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}" title="Enter up to six digits" autocomplete="off" required/></div>
+                        <label for="edit-boat-expiry">Expiry date</label>
+                        <input id="edit-boat-expiry" type="date" min="1900-01-01" max="2199-12-31" required/>
+                    </section>
+                    <section id="panel-device" role="tabpanel" aria-labelledby="tab-device" hidden>
+                    <button id="rego-key-editor" type="button" data-rego-settings>Rego API key <span aria-hidden="true">→</span></button>
+                    <section id="backup-panel" class="demo-settings-section" aria-labelledby="backup-title">
+                        <h3 id="backup-title">Settings backup</h3>
+                        <p class="demo-settings-note">Save your wallet and favourites to a JSON file. Keys, PINs, photos and signatures stay out of the file.</p>
+                        <label for="backup-text"><input type="checkbox" id="backup-text"/> Include profile and card text</label>
+                        <p id="backup-warning" class="demo-settings-note" hidden>The file will include your current edits, name, birth date, address and card numbers in plain text. Keep it private.</p>
+                        <div class="backup-buttons">
+                            <button type="button" id="backup-export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export</button>
+                            <button type="button" id="backup-import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import</button>
+                        </div>
+                        <input type="file" id="backup-file" accept=".json,application/json" hidden/>
+                        <div id="backup-preview" hidden>
+                            <strong>Review import</strong>
+                            <p id="backup-summary"></p>
+                            <button type="button" id="backup-use">Load into editor</button>
+                            <button type="button" id="backup-dismiss">Discard</button>
+                        </div>
+                        <p id="backup-status" role="status"></p>
                     </section>
                     <section class="demo-settings-section" aria-labelledby="passkey-settings-heading">
                         <h3 id="passkey-settings-heading">Face ID</h3>
@@ -921,14 +1162,21 @@
                     </section>
                     <section class="demo-settings-section">
                         <h3>Highzone</h3>
-                        <button type="button" id="open-demo-qr">Generate demo QR</button>
+                        <button type="button" id="open-demo-qr">Demo QR settings</button>
                     </section>
-                    <section class="demo-settings-section session-contact">
-                        <h3>Session contact</h3>
-                        <p>Copy our ID and start a new conversation in Session.</p>
-                        <code class="session-id"></code>
-                        <div class="session-actions"><button type="button" class="copy-session">Copy ID</button><a href="https://getsession.org/download" target="_blank" rel="noopener noreferrer">Get Session</a></div>
-                        <span class="copy-result" role="status"></span>
+                    <section class="demo-settings-section" aria-labelledby="snap-heading">
+                        <h3 id="snap-heading">Snapchat</h3>
+                        <div class="snap-contact">
+      <div class="snap-handle">
+        <svg class="snap-bubble" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a8 8 0 0 1-3-6.3C3 7 6.8 3.5 12 3.5s9 3.5 9 8.2-3.8 8.2-9 8.2c-1.1 0-2.1-.1-3-.4L4 21z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg>
+        <strong class="snap-username"></strong>
+        <button type="button" class="snap-copy" aria-label="Copy Snapchat username" title="Copy username">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
+        </button>
+      </div>
+      <span class="snap-status" role="status"></span>
+      <a class="snap-open" target="_blank" rel="noopener noreferrer">Open Snapchat <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
                     </section>
                     <section class="demo-settings-section" aria-labelledby="change-pin-heading">
                         <h3 id="change-pin-heading">Change PIN</h3>
@@ -937,6 +1185,8 @@
                         <label for="settings-new-pin">New PIN</label><input id="settings-new-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"/>
                         <label for="settings-confirm-pin">Confirm new PIN</label><input id="settings-confirm-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"/>
                     </section>
+                    </section>
+                    </div>
                     <div id="demo-settings-error" role="alert"></div>
                     <div class="actions">
                         <button class="cancel" id="edit-cancel">Cancel</button>
@@ -960,8 +1210,6 @@
 let demoLoggedIn = false;
 let demoActivated = false;
 const activationOverlay = document.getElementById('key-prompt-overlay');
-const keyInput = document.getElementById('key-input');
-const keyError = document.getElementById('key-error');
 const pinInput = document.getElementById('login-pin');
 const pinError = document.getElementById('pin-error');
 const pinDots = [...document.querySelectorAll('#pin-dots span')];
@@ -976,19 +1224,23 @@ function updatePinDots(){pinDots.forEach((dot,i)=>{
 });}
 function focusDemoPin(){demoActivated=true;activationOverlay.classList.add('hidden');document.documentElement.classList.add('has-stored-key');pinScreen.classList.add('pin-ready');requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('returning-login')));pinInput.focus({preventScroll:true});window.DemoLogin?.ready();}
 function changeDemoPin(value){
- if(!demoActivated || pinBusy || !pinScreen.classList.contains('active'))return;
+ if(!canEnterPin() || pinBusy || !pinScreen.classList.contains('active'))return;
  const previousLength=pinInput.value.length;
  clearTimeout(pinMaskTimer);pinError.textContent='';pinEntry.classList.remove('pin-invalid');pinScreen.classList.remove('pin-has-error');pinScreen.classList.add('pin-ready');
  pinInput.value=value.replace(/[^0-9]/g,'').slice(0,4);
  pinRevealIndex=pinInput.value.length>previousLength ? pinInput.value.length-1 : -1;
  updatePinDots();pinMaskTimer=setTimeout(()=>{pinRevealIndex=-1;updatePinDots();},550);
- if(pinInput.value.length!==4)return;
+ // Input can arrive while restoring. Never compare it until access is verified.
+ if(pinInput.value.length!==4 || !demoActivated)return;
  pinBusy=true;
  pinSubmitTimer=setTimeout(()=>{
   pinRevealIndex=-1;updatePinDots();
   if(pinInput.value===DemoSettings.getPin()){
    pinInput.value='';updatePinDots();
-   window.DemoLogin.afterPin();
+   if (window.DemoLogin) window.DemoLogin.afterPin();
+    else document.addEventListener('DOMContentLoaded', () => {
+      if (demoActivated && pinBusy && !leavingHub) window.DemoLogin?.afterPin();
+    }, {once:true});
   }else{
    pinError.textContent='Incorrect PIN for this device. Try again.';pinEntry.classList.add('pin-invalid');pinScreen.classList.add('pin-has-error');
    pinSubmitTimer=setTimeout(()=>{pinInput.value='';pinBusy=false;pinRevealIndex=-1;updatePinDots();pinEntry.classList.remove('pin-invalid');},360);
@@ -996,7 +1248,6 @@ function changeDemoPin(value){
  },120);
 }
 async function demoRequest(url, body){
- if (url === "/api/activate") return window.OfflineAccess.activate(body.key);
  if (url === "/api/session") return window.OfflineAccess.session(body.token);
  if (url === "/api/signature-warning") {
    await window.OfflineAccess.session(body.token);
@@ -1015,15 +1266,6 @@ async function demoRequest(url, body){
  if(!response.ok){const error=new Error(result.error || 'Request failed (HTTP '+response.status+')');error.status=response.status;error.code=result.code;throw error;}
  return result;
 }
-async function submitDemoKey(){
- const submit=document.getElementById('key-submit');if(submit.disabled)return;submit.disabled=true;submit.setAttribute('aria-busy','true');keyError.textContent='Checking your code…';
- try{const referralInput=document.getElementById('login-referral-code');const result=await demoRequest('/api/activate',{key:keyInput.value.trim(),referralCode:referralInput.value.trim(),previousToken:localStorage.getItem('demoActivationToken')||undefined});localStorage.setItem('demoActivationToken',result.token);keyInput.value='';referralInput.value='';keyError.textContent='';focusDemoPin();checkBrowserAccess();}
- catch(error){keyError.textContent=error.message;}
- finally{submit.disabled=false;submit.removeAttribute('aria-busy');}
-}
-document.getElementById('key-submit').addEventListener('click',submitDemoKey);
-keyInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitDemoKey();}});
-document.getElementById('login-referral-code').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submitDemoKey();}});
 pinInput.addEventListener('click',()=>{if(demoActivated&&!pinBusy)pinScreen.classList.add('pin-ready');});
 let previousPinValue='';
 pinInput.addEventListener('beforeinput',()=>{previousPinValue=pinInput.value;});
@@ -1031,7 +1273,7 @@ pinInput.addEventListener('input',()=>{const next=pinInput.value;pinInput.value=
 function pressDemoKey(key){changeDemoPin(key==='delete'?pinInput.value.slice(0,-1):pinInput.value+key);previousPinValue=pinInput.value;}
 document.querySelectorAll('.pin-key').forEach(button=>button.addEventListener('click',()=>pressDemoKey(button.dataset.key)));
 document.addEventListener('keydown',event=>{
- if(!demoActivated || !pinScreen.classList.contains('active') || event.ctrlKey || event.metaKey || event.altKey)return;
+ if(!canEnterPin() || !pinScreen.classList.contains('active') || event.ctrlKey || event.metaKey || event.altKey)return;
  if(/^[0-9]$/.test(event.key) || event.key==='Backspace'){
   event.preventDefault();const key=event.key==='Backspace'?'delete':event.key;
   pressDemoKey(key);const button=document.querySelector('.pin-key[data-key="'+key+'"]');
@@ -1040,37 +1282,106 @@ document.addEventListener('keydown',event=>{
 });
 
 updatePinDots();
-let checkingAccess = false;
-let accessExpiryTimer;
-async function checkBrowserAccess() {
- const token=localStorage.getItem('demoActivationToken');
- if(!token){document.documentElement.classList.remove('has-stored-key','returning-login');return;}
- if(checkingAccess)return;
- checkingAccess=true;
- try {
-  const activityPages={'screen-home':'Home','screen-services':'Services','screen-wallet':'Wallet','screen-license':'Licence','screen-account':'Account','screen-personal':'Personal details','screen-security':'Security settings','screen-fines':'Fines and demerits','screen-splash':'Login'};
-  const activityPage=activityPages[document.querySelector('.screen.active')?.id]||'Website';
-  const result=await demoRequest('/api/session',{token,activity:{visible:!document.hidden&&document.getElementById('key-generator-modal').classList.contains('hidden'),page:activityPage}});
-  if(token!==localStorage.getItem('demoActivationToken'))return;
-  clearTimeout(accessExpiryTimer);
-  if(Number.isFinite(result.remainingMs))accessExpiryTimer=setTimeout(checkBrowserAccess,Math.min(2147483647,Math.max(100,result.remainingMs+50)));
-  if(!demoActivated){keyError.textContent='';focusDemoPin();}
- } catch(error) {
-  if(token!==localStorage.getItem('demoActivationToken'))return;
-  if(error.status===401 || error.status===403 || !demoActivated){
-   demoActivated=false;demoLoggedIn=false;clearTimeout(pinSubmitTimer);pinBusy=false;pinInput.value='';updatePinDots();window.DemoLogin?.cancel();
-   clearTimeout(accessExpiryTimer);
-   document.documentElement.classList.remove('has-stored-key','returning-login');
-   activationOverlay.classList.remove('hidden');keyError.textContent=error.message;
-   if(error.status===401)localStorage.removeItem('demoActivationToken');
-   show('splash');
-  }
- } finally {checkingAccess=false;if(token!==localStorage.getItem('demoActivationToken'))checkBrowserAccess();}
+const adminRoute = new URLSearchParams(location.search).get('migrationAdmin') === '1';
+const hubAccount = localStorage.getItem('demoActivationToken');
+const recovery = document.getElementById('hub-recovery');
+const savedCredential = localStorage.getItem('larpitHubCredential');
+let checkingAccess, leavingHub = false;
+function hasSavedAccount() {
+  return hubAccount && savedCredential && hubAccount === localStorage.getItem('demoActivationToken') &&
+    savedCredential === localStorage.getItem('larpitHubCredential');
 }
-checkBrowserAccess();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBrowserAccess();});
-window.addEventListener('focus',checkBrowserAccess);
-setInterval(()=>{if(!document.hidden)checkBrowserAccess();},15000);
+function canEnterPin() {
+  return !adminRoute && !leavingHub && recovery.hidden && hasSavedAccount();
+}
+function returnToEntry() {
+  if (adminRoute || leavingHub) return;
+  leavingHub = true;
+  window.HubDevice.forget();
+  demoActivated = demoLoggedIn = false;
+  clearTimeout(pinSubmitTimer);
+  window.DemoLogin?.cancel();
+  document.documentElement.style.visibility = 'hidden';
+  // Discard the old app state. Only unlinked browsers need the entry form.
+  location.replace(localStorage.getItem('larpitHubCredential') && localStorage.getItem('demoActivationToken')
+    ? 'index.html' : 'access-entry.html');
+}
+function accessFailed(error) {
+  if (leavingHub) return;
+  if (demoLoggedIn || !hasSavedAccount()) return returnToEntry();
+  window.HubDevice.forget();
+  demoActivated = false;
+  window.DemoLogin?.cancel();
+  clearTimeout(pinMaskTimer);
+  clearTimeout(pinSubmitTimer);
+  pinInput.value = previousPinValue = '';
+  pinBusy = false;
+  updatePinDots();
+  document.getElementById('hub-problem').textContent =
+    error.status === 401 || error.status === 403 ? 'This device no longer has access.' :
+    'Could not verify access. Check your connection.';
+  recovery.hidden = false;
+}
+async function restoreDevice(renew) {
+  const device = window.HubDevice;
+  if (device.current()) {
+    if (!renew) return;
+    try {
+      await device.renew();
+      return;
+    } catch (error) {
+      if (error.status !== 401 || demoActivated) throw error;
+    }
+  }
+  if (demoActivated || leavingHub || !hasSavedAccount()) throw new Error('Session ended');
+  // Sign the server challenge with the enrolled device, never replay an activation key.
+  await device.login(null);
+}
+async function checkBrowserAccess(renew = false) {
+  if (adminRoute || leavingHub || !recovery.hidden) return false;
+  if (!hasSavedAccount()) {
+    returnToEntry();
+    return false;
+  }
+  if (checkingAccess) return checkingAccess;
+  if (!demoActivated && document.hidden) return false;
+  checkingAccess = (async () => {
+    try {
+      await restoreDevice(renew);
+      await window.OfflineAccess.session(hubAccount);
+      if (leavingHub || !hasSavedAccount() || !window.HubDevice.current()) {
+        returnToEntry();
+        return false;
+      }
+      if (!demoActivated) {
+        focusDemoPin();
+        if (pinInput.value.length === 4) changeDemoPin(pinInput.value);
+      }
+      return true;
+    } catch (error) {
+      accessFailed(error);
+      return false;
+    } finally { checkingAccess = null; }
+  })();
+  return checkingAccess;
+}
+if (!adminRoute) {
+  document.getElementById('hub-retry').addEventListener('click', () => {
+    recovery.hidden = true;
+    checkBrowserAccess(true);
+  });
+  window.addEventListener('larpit-session-ended', returnToEntry);
+  checkBrowserAccess(true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBrowserAccess(true); });
+  window.addEventListener('pageshow', event => { if (event.persisted) checkBrowserAccess(true); });
+  window.addEventListener('focus', () => checkBrowserAccess());
+  window.addEventListener('storage', event => {
+    if (!event.key || ['demoActivationToken','larpitHubCredential'].includes(event.key)) returnToEntry();
+  });
+  setInterval(() => { if (!document.hidden) checkBrowserAccess(); }, 15000);
+}
+
+
 /* ============================================================
    Keep the home scroll offset (--top-h) matched to the real
    rendered height of the fixed top bar (which scales with width).
@@ -1094,6 +1405,8 @@ const screens = {
   home:    document.getElementById('screen-home'),
   services:document.getElementById('screen-services'),
   wallet:  document.getElementById('screen-wallet'),
+  walletDetail: document.getElementById('screen-walletDetail'),
+  walletClass: document.getElementById('screen-walletClass'),
   license: document.getElementById('screen-license'),
   account: document.getElementById('screen-account'),
   personal: document.getElementById('screen-personal'),
@@ -1110,6 +1423,8 @@ const screens = {
   siri: document.getElementById('screen-siri'),
   about: document.getElementById('screen-about'),
   feedback: document.getElementById('screen-feedback'),
+  plate: document.getElementById('screen-plate'),
+  vehicle: document.getElementById('screen-vehicle'),
   myrego: document.getElementById('screen-myrego'),
   addrego: document.getElementById('screen-addrego'),
   venue1: document.getElementById('screen-venue1'),
@@ -1173,10 +1488,12 @@ function show(name){
   if(name !== 'license') previous = (NAV_PAGES.includes(name) ? name : previous);
   Object.values(screens).forEach(s => s.classList.remove('active'));
   screens[name].classList.add('active');
+  window.RegoKeys?.close();
   window.SecuritySettings?.onNavigate(name);
   window.WelcomeScreen?.onNavigate(name);
   DemoSettings.onNavigate(name);
   window.CustomerDetails?.onNavigate(name);
+  window.placeLicenceBackground?.(name);
   if(name === 'license') slideLicensePage(fromScreen);
 
   if(name === 'home') syncTopH();   // measure the top bar now it's visible
@@ -1209,6 +1526,8 @@ function show(name){
     bottomnav.classList.remove('show');
   }
   window.AppMotion?.navigate(fromScreen, screens[name]);
+  window.PlateDemo?.navigate(name, fromScreen?.id);
+  window.WalletDemo?.navigate(name, fromScreen?.id);
 }
 
 /* ============================================================
@@ -1373,6 +1692,20 @@ function svcToastShow(){
   const gl = canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true})
           || canvas.getContext('experimental-webgl');
   if(!gl) return;
+  const layer=canvas.parentElement;
+  const originalHost=layer.parentElement;
+  const nextLayer=layer.nextElementSibling;
+  const sampleHost=document.querySelector('#screen-walletDetail .dw-motion');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=false;
+  // Keep one WebGL context and the same input, palette and smoothing on all cards.
+  window.placeLicenceBackground=function(page){
+    visible=page==='license' || page==='walletDetail';
+    dragging=false;
+    const host=visible && page==='walletDetail' ? sampleHost : originalHost;
+    if(layer.parentElement!==host) host.insertBefore(layer,host===originalHost ? nextLayer : null);
+    if(visible) licHoloResize();
+  };
 
   const VERT = 'attribute vec2 p; void main(){ gl_Position=vec4(p,0.0,1.0); }';
   const FRAG = `
@@ -1504,8 +1837,7 @@ void main(){
     tgt.ph=(nx+ny)*0.5*HOLO.tiltPhase;
   }
   window.addEventListener('mousedown', e => {
-    const lic=document.getElementById('screen-license');
-    if(!lic || !lic.classList.contains('active')) return;
+    if(!visible || reduced.matches || e.button!==0 || e.target.closest('dialog')) return;
     dragging=true; applyPointer(e.clientX,e.clientY);
   });
   window.addEventListener('mousemove', e => { if(dragging) applyPointer(e.clientX,e.clientY); });
@@ -1515,14 +1847,21 @@ void main(){
     const dpr=Math.min(window.devicePixelRatio||1,2);
     const w=canvas.clientWidth, h=canvas.clientHeight;
     if(!w || !h) return;
-    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+    const width=Math.round(w*dpr), height=Math.round(h*dpr);
+    if(canvas.width===width && canvas.height===height) return;
+    canvas.width=width; canvas.height=height;
     gl.viewport(0,0,canvas.width,canvas.height);
   };
   window.addEventListener('resize', licHoloResize);
   (function frame(){
-    cur.x+=(tgt.x-cur.x)*HOLO.smoothing;
-    cur.y+=(tgt.y-cur.y)*HOLO.smoothing;
-    cur.ph+=(tgt.ph-cur.ph)*HOLO.smoothing;
+    if(!visible || document.hidden) { requestAnimationFrame(frame); return; }
+    if(reduced.matches) {
+      cur.x=cur.y=cur.ph=0;
+    } else {
+      cur.x+=(tgt.x-cur.x)*HOLO.smoothing;
+      cur.y+=(tgt.y-cur.y)*HOLO.smoothing;
+      cur.ph+=(tgt.ph-cur.ph)*HOLO.smoothing;
+    }
     if(canvas.width>0){
       gl.uniform2f(U.uRes,canvas.width,canvas.height);
       gl.uniform2f(U.uTilt,cur.x,cur.y);
@@ -1617,12 +1956,6 @@ function stopRegoCam(){
   regoVideo.srcObject = null;
 }
 
-// the Favourites carousel (iframe) posts this when its licence card is tapped
-window.addEventListener('message', (e) => {
-  if(e.data && e.data.action === 'openLicense') requestLicenseOpen();
-  if(e.data && e.data.action === 'manageFav') show('favmanage');
-});
-
 /* ============================================================
    LICENCE DETAILS â EDIT THESE FOR EACH PERSON
    (person photo: loaded from "images/licence-pic.svg
@@ -1653,8 +1986,8 @@ const LICENCE_EXPIRY = LICENCE.expiry; window.LICENCE_EXPIRY = LICENCE_EXPIRY;
   const cd = document.getElementById('licClassDate'); if(cd) cd.textContent = LICENCE_EXPIRY;
   const nd = document.getElementById('licCondDate');  if(nd) nd.textContent = LICENCE_EXPIRY;
   const f = document.querySelector('.fav-frame');
-  const send = () => { try{ f.contentWindow.postMessage({ expiry: LICENCE_EXPIRY }, '*'); }catch(e){} };
-  if(f){ f.addEventListener('load', send); setTimeout(send, 400); }
+  const send = () => { try{ f.contentWindow.postMessage({ expiry: window.LICENCE_EXPIRY }, location.origin); }catch(e){} };
+  if(f){ f.addEventListener('load', send); send(); }
 })();
 
 /* ============================================================
@@ -1788,18 +2121,12 @@ function closeLicSheet(){
   licSheetPanel.addEventListener('touchmove',  e => move(e.touches[0].clientY, e), { passive:false });
   licSheetPanel.addEventListener('touchend',   end, { passive:true });
 })();
-/* licence QR â 3 fixed dummy codes that swap on each refresh */
-const LIC_QRS = ['license%20page/qr1.png','license%20page/qr2.png','license%20page/qr3.png'];
-let licQrIdx = 0;
-function licSetQR(i){ const q=document.getElementById('licQR'); if(q) q.src = LIC_QRS[i]; }
-function licNextQR(){ licQrIdx = (licQrIdx + 1) % LIC_QRS.length; licSetQR(licQrIdx); }
-
 function licPulse(){
   const dt = document.getElementById('lic-dt'); if(!dt) return;
   dt.classList.remove('lic-refresh-pulse'); void dt.offsetWidth;  // restart animation
   dt.classList.add('lic-refresh-pulse');
   licUpdateTime();
-  licNextQR();                 // swap the QR on refresh
+  document.dispatchEvent(new Event('licence-qr-refresh'));
 }
 
 /* ============================================================
@@ -1808,7 +2135,7 @@ function licPulse(){
 ============================================================ */
 /* Pull-to-refresh is handled by licence-refresh.js. */
 /* ============================================================
-   SECRET EDIT MENU (triple-tap photo → edit all fields)
+   Hub profile and device settings
 ============================================================ */
 (function(){
   const defaults = {
@@ -1816,7 +2143,7 @@ function licPulse(){
     number: 'Set your number',
     expiry: '16 Apr 2030',
     dob: '16 Apr 2008',
-    address: 'Set to urs',
+    address: '',
     photo: 'images/licence-pic.svg'
   };
 
@@ -1832,6 +2159,15 @@ function licPulse(){
   }
   localStorage.setItem('licenceDetails', JSON.stringify(current));
 
+  // Prefer the saved P address. If it was never set, preview the old Boat
+  // address for the active profile. Only persist that fallback on Save.
+  if (!current.address || current.address==='Set to urs') {
+    current.address='';
+    try {
+      const legacy=JSON.parse(localStorage.getItem('hub.wallet.profile.v1.'+hubAccount))?.boat?.street;
+      if(typeof legacy==='string') current.address=legacy.trim();
+    } catch {}
+  }
   // --- Apply the current details to the whole page ---
   function applyDetails() {
     // Text fields
@@ -1874,7 +2210,7 @@ function licPulse(){
   }
 
   window.ProfileDetails = {
-    get: () => ({name: current.name, address: current.address}),
+    get: () => ({name: current.name, dob: current.dob, address: current.address}),
     update(patch) {
       const updated = {...current};
       for (const field of ['name', 'address']) if (typeof patch[field] === 'string') updated[field] = patch[field].trim();
@@ -1887,25 +2223,6 @@ function licPulse(){
   // Run once on load (this will override the hardcoded LICENCE block, which is fine)
   applyDetails();
 
-  // Ten taps on the same target open the editor. A pause resets the count.
-  function bindTenTapMenu(el, afterOpen) {
-    let tapCount = 0;
-    let lastTap = 0;
-    el.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const now = performance.now();
-      tapCount = now - lastTap > 2000 ? 1 : tapCount + 1;
-      lastTap = now;
-      if (tapCount !== 10) return;
-      tapCount = 0;
-      lastTap = 0;
-      if (!demoLoggedIn) return;
-      window.SignatureWarning?.open(() => {
-        showEditModal();
-        if (afterOpen) afterOpen();
-      });
-    });
-  }
 
   // --- Modal handling ---
   const overlay = document.getElementById('edit-modal-overlay');
@@ -1953,6 +2270,7 @@ function licPulse(){
     addrInp.value = current.address;
     photoInp.value = current.photo;
     overlay.classList.add('show');
+    WalletDemo.beginEdit();
     DemoSettings.open();
   }
 
@@ -1961,12 +2279,22 @@ function licPulse(){
     resetPhotoJob();
     overlay.classList.remove('show');
     DemoSettings.close();
+    WalletDemo.resetBackup();
+    document.getElementById('home-settings-tap').focus({preventScroll:true});
   }
 
-  bindTenTapMenu(document.getElementById('lic-drawing-edit'), () => {
-    document.getElementById('edit-modal').scrollTop = 0;
+  window.openHubEditor = () => {
+    if (!demoLoggedIn || !demoActivated || !screens.home.classList.contains('active')) return;
+    window.SignatureWarning?.open(showEditModal);
+  };
+  overlay.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();hideEditModal();return;}
+    if(e.key!=='Tab')return;
+    const controls=Array.from(overlay.querySelectorAll('button,input,textarea,a[href]')).filter(el=>!el.disabled && el.tabIndex>=0 && el.getClientRects().length);
+    const first=controls[0],last=controls[controls.length-1];
+    if(e.shiftKey && document.activeElement===first){e.preventDefault();last?.focus();}
+    else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first?.focus();}
   });
-
   document.getElementById('edit-cancel').addEventListener('click', hideEditModal);
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) hideEditModal();
@@ -1975,8 +2303,11 @@ function licPulse(){
   document.getElementById('edit-save').addEventListener('click', async () => {
     const saveButton=document.getElementById('edit-save');
     if(saveButton.disabled || photoBusy)return;
+    const extras=WalletDemo.prepareEdit();
+    if(!extras)return;
     saveButton.disabled=true;
     detailsSaving=true;document.getElementById('edit-cancel').disabled=true;
+    document.getElementById('edit-scroll').inert=true;
     photoChoose.disabled=true;photoInp.disabled=true;
     const job=photoJob;
     try {
@@ -1987,11 +2318,21 @@ function licPulse(){
       if(job!==photoJob)return;
       // Test storage with the new photo before changing the displayed details.
       const previous=localStorage.getItem('licenceDetails');
-      localStorage.setItem('licenceDetails',JSON.stringify(next));
       let saved=false;
-      try {saved=await DemoSettings.save();}
-      finally {if(!saved || job!==photoJob){if(previous===null)localStorage.removeItem('licenceDetails');else localStorage.setItem('licenceDetails',previous);}}
+      try {
+        localStorage.setItem('licenceDetails',JSON.stringify(next));
+        extras.stage();
+        saved=await DemoSettings.save();
+      } finally {
+        if(!saved || job!==photoJob){
+          extras.undo();
+          if(previous===null)localStorage.removeItem('licenceDetails');
+          else localStorage.setItem('licenceDetails',previous);
+          if(document.getElementById('settings-new-pin').value)WalletDemo.deviceTab();
+        }
+      }
       if(!saved || job!==photoJob)return;
+      extras.commit();
       current=next;applyDetails();window.AccountDetails?.render();
       saveButton.textContent='✓ Saved';
       saveButton.classList.add('saved');
@@ -2003,7 +2344,7 @@ function licPulse(){
       document.getElementById('demo-settings-error').textContent=error.name==='QuotaExceededError'
         ? 'This browser has no room to save the photo. Free some website storage and try again. Your previous photo is unchanged.'
         : (error.message || 'Could not save the photo. Your previous photo is unchanged.');
-    } finally {detailsSaving=false;document.getElementById('edit-cancel').disabled=false;if(job===photoJob){saveButton.disabled=false;photoChoose.disabled=false;photoInp.disabled=false;}}
+    } finally {detailsSaving=false;document.getElementById('edit-scroll').inert=false;document.getElementById('edit-cancel').disabled=false;if(job===photoJob){saveButton.disabled=false;photoChoose.disabled=false;photoInp.disabled=false;}}
   });
 })();
 </script>
@@ -2012,15 +2353,15 @@ function licPulse(){
         <script src="admin-ui.js?v=highzone-31-day-1"></script>
         <script src="referrals.js?v=single-use-1"></script>
         <script src="server-label.js?v=1"></script>
-        <script src="signature-warning.js?v=1"></script>
+        <script src="signature-warning.js?v=2"></script>
         <script src="fines-ui.js?v=6"></script>
         <script src="access-motion.js"></script>
         <script src="privacy-diagnostics.js?v=2"></script>
         <script src="app-privacy.js?v=6"></script>
         <script src="security-settings.js?v=2"></script>
-        <script src="login-ui.js?v=5"></script>
+        <script src="login-ui.js?v=direct-2"></script>
         <script>SecuritySettings.connectLogin();</script>
-        <script src="licence-refresh.js?v=4"></script>
+        <script src="licence-refresh.js?v=5"></script>
         <script src="bottom-nav.js?v=1"></script>
     <dialog id="ownership-dialog" aria-labelledby="ownership-heading">
 <h2 id="ownership-heading">Access verification</h2>
@@ -2036,27 +2377,59 @@ function licPulse(){
 
 <link rel="stylesheet" href="welcome-screen.css?v=1">
 <dialog id="welcome-screen" aria-labelledby="welcome-title" aria-describedby="welcome-message">
-  <div class="welcome-brand">Larpit Hub</div>
+  <div class="hub-version">
+      <svg width="24" height="24" viewBox="-3 -5 42 42" aria-hidden="true"><path fill="#78ffef" d="M18.25 0H26L12.5 24.35H26.4L31 16.3H22L26.4 8.8H36L35.2 16.3L26.4 32H.4Z"/></svg>
+      Larpit Hub <span>V3.1</span>
+    </div>
   <h2 id="welcome-title" tabindex="-1">Welcome</h2>
-  <p id="welcome-message" style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all"></p>
-  <div class="session-actions"><button type="button" class="copy-session">Copy ID</button><a href="https://getsession.org/download" target="_blank" rel="noopener noreferrer">Get Session</a></div>
-  <span class="copy-result" role="status"></span>
+  <p id="welcome-message"></p>
+  <div class="snap-contact">
+      <div class="snap-handle">
+        <svg class="snap-bubble" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a8 8 0 0 1-3-6.3C3 7 6.8 3.5 12 3.5s9 3.5 9 8.2-3.8 8.2-9 8.2c-1.1 0-2.1-.1-3-.4L4 21z"/><path d="M8 12h.1m3.9 0h.1m3.9 0h.1"/></svg>
+        <strong class="snap-username"></strong>
+        <button type="button" class="snap-copy" aria-label="Copy Snapchat username" title="Copy username">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
+        </button>
+      </div>
+      <span class="snap-status" role="status"></span>
+      <a class="snap-open" target="_blank" rel="noopener noreferrer">Open Snapchat <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
   <p id="welcome-status" role="status" aria-live="polite"></p>
   <button id="welcome-retry" type="button" hidden>Try again</button>
   <button id="welcome-continue" type="button" disabled>Continue →</button>
 </dialog>
 <script src="welcome-screen.js?v=1"></script>
 
-<link rel="stylesheet" href="highzone.css?v=31-day-1">
-<dialog id="highzone-menu" aria-labelledby="demo-qr-title">
+<link rel="stylesheet" href="highzone.css?v=qr-5">
+<dialog id="highzone-menu" aria-labelledby="demo-qr-title" aria-describedby="qr-description">
   <h2 id="demo-qr-title">Demo QR</h2>
-  <canvas aria-label="Random demo QR code"></canvas>
-  <output aria-live="polite"></output>
-  <div><button type="button" id="new-demo-qr">Generate another</button><button type="button" id="close-demo-qr">Done</button></div>
+  <p id="qr-description"></p>
+  <img id="demo-qr-preview" alt="Demo preview" draggable="false"/>
+  <output id="demo-qr-message" aria-live="polite"></output>
+  <input id="demo-qr-file" type="file" accept="image/png,image/jpeg,image/webp" hidden/>
+  <button type="button" id="upload-demo-qr">Upload image</button>
+  <button type="button" id="reset-demo-qr">Reset to demo</button>
+  <button type="button" id="close-demo-qr">Done</button>
 </dialog>
 <script src="vendor/demo-qr.js"></script>
-<script src="highzone.js?v=offline-qr"></script>
+<script src="highzone.js?v=qr-5"></script>
 <link rel="stylesheet" href="app-motion.css?v=1">
 <script src="app-motion.js?v=1"></script>
-<script src="session-contact.js"></script></body>
+<script src="session-contact.js?v=2"></script>
+<dialog id="rego-settings" aria-labelledby="rego-key-title">
+  <form id="rego-key-form" autocomplete="off" novalidate>
+    <header><span>Settings</span><button type="button" id="rego-key-close" aria-label="Close rego settings">Done</button></header>
+    <h2 id="rego-key-title">Rego API key</h2>
+    <p id="rego-key-state">No key saved</p>
+    <label for="rego-key-input">Your Highzone key</label>
+    <input id="rego-key-input" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="96" placeholder="hz_…" aria-describedby="rego-key-note rego-key-status"/>
+    <p id="rego-key-note">Use your personal rego key, separate from your Hub login. It’s saved in this browser for your account and sent to the Hub and Highzone to verify your key and run searches.</p>
+    <p role="status" id="rego-key-status" aria-live="polite"></p>
+    <div><button id="rego-key-save" type="submit">Save key</button><button id="rego-key-remove" type="button" hidden>Remove key</button></div>
+  </form>
+</dialog>
+<script src="rego-key.js?v=1"></script>
+<script src="plate-demo.js?v=4"></script>
+<script src="wallet-demo.js?v=14"></script>
+</body>
 </html>
