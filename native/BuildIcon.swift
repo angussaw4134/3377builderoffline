@@ -38,22 +38,6 @@ func canvas(_ width: Int, _ height: Int) throws -> CGContext {
     return ctx
 }
 
-// Keep the demo distinct from the existing public-service artwork in the web bundle.
-func matchesSiteMark(_ image: CGImage, _ reference: CGImage) throws -> Bool {
-    func sample(_ input: CGImage) throws -> [UInt8] {
-        let ctx = try canvas(32, 32)
-        ctx.draw(input, in: CGRect(x: 0, y: 0, width: 32, height: 32))
-        guard let pixels = ctx.data else { throw IconError.cannotRender }
-        return Array(UnsafeRawBufferPointer(start: pixels, count: 32 * 32 * 4))
-    }
-    let a = try sample(image), b = try sample(reference)
-    var distance = 0
-    for i in a.indices where i % 4 != 3 {
-        distance += abs(Int(a[i]) - Int(b[i]))
-    }
-    return distance < 32 * 32 * 3 * 12
-}
-
 func encode(_ image: CGImage, as format: UTType) throws -> Data {
     let result = NSMutableData()
     guard let dest = CGImageDestinationCreateWithData(result, format.identifier as CFString, 1, nil) else {
@@ -81,20 +65,17 @@ func pngIcon(_ image: CGImage) throws -> Data {
 
 func run() throws {
     let args = CommandLine.arguments
-    guard args.count == 4 else { throw IconError.invalidImage }
-    // Smoke-test both formats even when the current upload uses the fallback.
+    // Older builds pass an unused reference path between input and output.
+    guard (args.count == 3 || args.count == 4), let output = args.last else {
+        throw IconError.invalidImage
+    }
     guard let test = try canvas(192, 96).makeImage() else { throw IconError.cannotRender }
     for type in [UTType.jpeg, UTType.png] {
         _ = try pngIcon(decode(encode(test, as: type)))
     }
     print("Verified JPEG and PNG conversion to opaque 1024 x 1024 PNG")
     let input = try decode(Data(contentsOf: URL(fileURLWithPath: args[1])))
-    let site = try decode(Data(contentsOf: URL(fileURLWithPath: args[2])))
-    if try matchesSiteMark(input, site) {
-        print("::warning file=native/AppIcon.png::Using the template icon until the website's agency logo is replaced with original demo artwork.")
-        return
-    }
-    try pngIcon(input).write(to: URL(fileURLWithPath: args[3]), options: .atomic)
+    try pngIcon(input).write(to: URL(fileURLWithPath: output), options: .atomic)
     print("Installed native/AppIcon.png as a 1024 x 1024 PNG")
 }
 
