@@ -38,7 +38,8 @@ def verify(path, build):
             if not data or data != (Path('html') / name).read_bytes():
                 raise ValueError('Missing or changed website asset: ' + name)
         page = ipa.read(PREFIX + 'public/index.html')
-        if b'Demo build shell' in page or b'quick-actions.js' not in page or page.count(b'>DEMO<small>') < 4:
+        labels = max(page.count(b'>DEMO<small>'), page.count(b'<div class="lic-demo-label">Demo</div>'))
+        if b'Demo build shell' in page or b'quick-actions.js' not in page or labels < 4:
             raise ValueError('Incomplete demo page')
         print(f'Verified build {build}: {len(files)} web assets, bridge, launch URL and shortcuts.')
 
