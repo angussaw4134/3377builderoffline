@@ -1,0 +1,49 @@
+name: Build Larpit Demo shortcuts
+on:
+  push:
+    branches: ['build/larpit-demo-3-1-shortcuts-6']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare Capacitor target
+        run: |
+          set -eu
+          mkdir -p demo-shell
+          cd demo-shell
+          cp -R ../native .
+          echo '{"name":"demo-shortcut-build","version":"3.1.0","private":true}' > package.json
+          echo '{"appId":"com.larpit.hub.demo","appName":"Larpit Demo","webDir":"html","server":{"iosScheme":"capacitor","hostname":"localhost"}}' > capacitor.config.json
+          mkdir html
+          echo '<!doctype html><html><head><title>Larpit Demo</title></head><body>Demo build shell</body></html>' > html/index.html
+          npm install --save-exact --no-fund --no-audit @capacitor/core@6.2.4 @capacitor/cli@6.2.4 @capacitor/ios@6.2.4
+          npx cap add ios
+          python3 native/prepare.py
+      - name: Build unsigned iPhone app
+        working-directory: demo-shell
+        run: |
+          set -eu
+          xcodebuild -quiet -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CURRENT_PROJECT_VERSION=6 MARKETING_VERSION=3.1.0 CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          plutil -extract UIApplicationShortcutItems xml1 -o - Payload/App.app/Info.plist
+          grep -q OfflineViewController ios/App/App/Base.lproj/Main.storyboard
+          zip -qry LarpitDemo-native.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: larpit-demo-ios-shell
+          path: demo-shell/LarpitDemo-native.ipa
+          retention-days: 2
+          if-no-files-found: error
