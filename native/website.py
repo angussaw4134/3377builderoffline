@@ -45,7 +45,8 @@ def get(name):
 def adapt(files):
     # Preserve the existing native shortcut bridge and Build 7 demo presentation.
     text = files['index.html'].decode('utf-8')
-    if text.count('>DEMO<small>') < 4 or 'screen-home' not in text or 'screen-walletDetail' not in text:
+    labels = max(text.count('>DEMO<small>'), text.count('<div class="lic-demo-label">Demo</div>'))
+    if labels < 4 or 'screen-home' not in text or 'screen-walletDetail' not in text:
         raise ValueError('The public response is not the expected Hub demo')
     text = re.sub(r'<title>[^<]*</title>', '<title>Larpit Demo</title>', text, count=1)
     topbar = '<header class="topbar">'
