@@ -53,18 +53,26 @@ def adapt(files):
     qr = '<section id="screen-qrcheck" class="screen" style="background:#000">'
     if topbar not in text or qr not in text or text.count('</body>') != 1:
         raise ValueError('Review updated web screen structure before packaging')
-    if 'aria-label="Larpit Hub demo"' not in text:
-        text = text.replace(topbar, topbar + '''
-                    <span aria-label="Larpit Hub demo" style="position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:8;pointer-events:none;font:800 13px system-ui;letter-spacing:.08em;color:#ffdf28">DEMO</span>''', 1)
-    badge = '<span style="position:absolute;right:18px;bottom:22px;color:#ffdf28;font:800 14px system-ui;pointer-events:none;z-index:24">DEMO</span>'
+    # Omit the old native home badge, even if it is already in the snapshot.
+    head, opening, rest = text.partition(topbar)
+    header, closing, tail = rest.partition('</header>')
+    if not closing:
+        raise ValueError('Missing closing tag for the home header')
+    header = re.sub(
+        r"""<span\b[^>]*\baria-label=["']Larpit Hub demo["'][^>]*>\s*DEMO\s*</span>""",
+        '', header,
+    )
+    text = head + opening + header + closing + tail
+    badge = '<span style="position:absolute;right:18px;bottom:22px;color:#ffdf28;font:800 14px system-ui;pointer-events:none;z-index:24"></span>'
     if badge not in text:
         text = text.replace(qr, qr + badge, 1)
     if 'src="quick-actions.js"' not in text:
         text = text.replace('</body>', '<script src="quick-actions.js"></script>\n</body>')
     files['index.html'] = text.encode()
     files['quick-actions.js'] = (NATIVE / 'quick-actions.js').read_bytes()
-    entry = files['access-entry.html'].decode().replace('Larpit Hub V3.1 Beta','Larpit Demo V3.1')
-    entry = re.sub(r'(?m)^      Larpit Hub(?=\r?$)', '      Larpit Demo', entry, count=1)
+    entry = files['access-entry.html'].decode().replace('Larpit Hub V3.1 Beta','Larpit Beta V3.1')
+    entry = entry.replace('Larpit Demo', 'Larpit Beta')
+    entry = re.sub(r'(?m)^([ \t]*)Larpit Hub(?=[ \t]*\r?$)', r'\1Larpit Beta', entry, count=1)
     files['access-entry.html'] = entry.encode()
     for key, marker in [('access-entry.html',b'entry-key'),('offline-access.js',b'capacitor:'),
                         ('larpit-session.js',b'window.HubDevice'),('wallet-demo.js',b'backup-export'),
