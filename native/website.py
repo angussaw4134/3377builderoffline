@@ -1,3 +1,35 @@
+"""Build a public Larpit Demo snapshot without accounts, cookies or API calls."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+from pathlib import Path, PurePosixPath
+import re
+import time
+from urllib.parse import quote, urlsplit
+from urllib.request import build_opener, HTTPRedirectHandler, Request
+
+SITE = 'https://larpit-hub-v31.fejiofasj.workers.dev'
+NATIVE = Path(__file__).resolve().parent
+WEB = Path('html')
+FILES = (NATIVE / 'site-files.txt').read_text(encoding='utf-8-sig').splitlines()
+EXT = {'.css', '.js', '.html', '.png', '.jpeg', '.jpg', '.svg', '.mp4', '.md', '.txt'}
+MAX_BYTES = 32 * 1024 * 1024
+
+
+class SameSite(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        dest = urlsplit(newurl)
+        if dest.scheme != 'https' or dest.netloc != urlsplit(SITE).netloc:
+            raise ValueError('Unexpected redirect outside the Hub')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def get(name):
+    path = PurePosixPath(name)
+    if (path.is_absolute() or path.suffix.lower() not in EXT
+            or '\\' in name or ':' in name or any(p.startswith('.') for p in path.parts)):
+        raise ValueError('Unexpected asset path: ' + name)
+
+    url = SITE + '/' + ('' if name == 'index.html' else quote(name))
     req = Request(url, headers={'User-Agent': 'LarpitDemoBuild/3.1', 'Cache-Control': 'no-cache'})
     for attempt in range(3):
         try:
