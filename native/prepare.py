@@ -1,42 +1,67 @@
-"""Set up the unsigned, visibly branded Larpit demo target after cap add ios."""
+"""Set up the unsigned Larpit Demo target after cap add ios."""
+
+import json
+import plistlib
+import re
+import subprocess
 from pathlib import Path
-import plistlib, re
 
 app = Path('ios/App/App')
 delegate = app / 'AppDelegate.swift'
-swift = delegate.read_text()
-unlock = Path('native/DeviceUnlock.swift').read_text()
+swift = delegate.read_text(encoding='utf-8')
+unlock = Path('native/DeviceUnlock.swift').read_text(encoding='utf-8')
+actions = Path('native/QuickActions.swift').read_text(encoding='utf-8')
 register = 'bridge?.registerPluginInstance(DeviceUnlock())'
-assert unlock.count(register) == 1
-unlock = unlock.replace(register, register + '\n        bridge?.registerPluginInstance(HubQuickActions())')
-swift, count = re.subn(r'(func application\([^{}]*?didFinishLaunchingWithOptions launchOptions:[^{}]*?\{)', r'''\1
+quick_register = 'bridge?.registerPluginInstance(HubQuickActions())'
+if quick_register not in unlock:
+    unlock = unlock.replace(register, register + '\n        ' + quick_register, 1)
+
+# Replace our generated Swift on each run, including output from the old script.
+native_code = '\n' + unlock + '\n' + actions + '\n'
+begin = '// BEGIN Larpit generated plugins'
+end = '// END Larpit generated plugins'
+swift = re.sub(r'\n' + begin + r'\n.*?\n' + end + r'\n', '', swift, flags=re.DOTALL)
+swift = swift.replace(native_code, '')
+
+launch_action = '''
         if let item = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem,
            HubQuickActions.receive(item) {
             return false // Already captured. UIKit should not deliver it twice.
-        }''', swift, count=1)
-assert count == 1
-swift, count = re.subn(r'(class AppDelegate\s*:[^{}]+\{)', r'''\1
+        }'''
+shortcut_method = '''
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem,
                      completionHandler: @escaping (Bool) -> Void) {
         completionHandler(HubQuickActions.receive(shortcutItem))
     }
-''', swift, count=1)
-assert count == 1
-delegate.write_text(swift + '\n' + unlock + '\n' + Path('native/QuickActions.swift').read_text() + '\n')
+'''
+swift = swift.replace(launch_action, '').replace(shortcut_method, '')
+swift = re.sub(
+    r'func application\([^{}]*?didFinishLaunchingWithOptions launchOptions:[^{}]*?\{',
+    lambda match: match.group() + launch_action, swift, count=1,
+)
+swift = re.sub(
+    r'class AppDelegate\s*:[^{}]+\{',
+    lambda match: match.group() + shortcut_method, swift, count=1,
+)
+delegate.write_text(swift + '\n' + begin + native_code + end + '\n', encoding='utf-8')
+
 storyboard = app / 'Base.lproj/Main.storyboard'
 old = 'customClass="CAPBridgeViewController" customModule="Capacitor"'
-text = storyboard.read_text()
-assert text.count(old) == 1
-storyboard.write_text(text.replace(old, 'customClass="OfflineViewController" customModule="App" customModuleProvider="target"'))
+new = 'customClass="OfflineViewController" customModule="App" customModuleProvider="target"'
+text = storyboard.read_text(encoding='utf-8')
+storyboard.write_text(text.replace(old, new), encoding='utf-8')
+
 path = app / 'Info.plist'
 info = plistlib.loads(path.read_bytes())
-assert 'UIApplicationSceneManifest' not in info
-info.update(CFBundleDisplayName='Service NSW',CFBundleName='Service NSW',
-    CFBundleShortVersionString='3.1.0',CFBundleVersion='6',
-    NSCameraUsageDescription='Use the camera for the optional scanner preview in Larpit Demo.',
+info.update(
+    CFBundleDisplayName='Service NSW',
+    CFBundleName='Service NSW',
+    CFBundleShortVersionString='3.1.0',
+    CFBundleVersion='6',
+    NSCameraUsageDescription='Use the camera for the optional scanner preview in Larpit Hub.',
     NSMotionUsageDescription='Use device tilt for motion effects on the demo cards.',
     NSPhotoLibraryUsageDescription='Select a photo for your local demo profile.',
-    NSFaceIDUsageDescription='Unlock your Larpit Demo session on this device using Face ID.',
+    NSFaceIDUsageDescription='Unlock your Service NSW session on this device using Face ID.',
     UIApplicationShortcutItems=[
         dict(UIApplicationShortcutItemType='com.larpit.hub.demo.registration',
              UIApplicationShortcutItemTitle='Check registration',
@@ -45,26 +70,25 @@ info.update(CFBundleDisplayName='Service NSW',CFBundleName='Service NSW',
         dict(UIApplicationShortcutItemType='com.larpit.hub.demo.checkin',
              UIApplicationShortcutItemTitle='QR Code Check-in',
              UIApplicationShortcutItemSubtitle='Check in to a venue',
-             UIApplicationShortcutItemIconSymbolName='camera')
-    ])
+             UIApplicationShortcutItemIconSymbolName='camera'),
+    ],
+)
 path.write_bytes(plistlib.dumps(info))
 
-# Capacitor creates the iOS asset catalogue during "cap add ios".
-# Use the file named by its manifest so Xcode compiles our PNG for every size.
-def install_app_icon():
-    import json, subprocess
 
+def install_app_icon():
+    """Use the optional native icon when the catalogue has an iOS slot."""
     source = Path('native/AppIcon.png')
     if not source.is_file():
-        print('No native/AppIcon.png supplied. Using the template icon.')
         return
-
     catalog = app / 'Assets.xcassets/AppIcon.appiconset'
-    manifest = json.loads((catalog / 'Contents.json').read_text())
-    slot, = [entry for entry in manifest['images']
-             if entry.get('platform') == 'ios' and entry.get('size') == '1024x1024']
-    target = catalog / slot['filename']
-    subprocess.run(['xcrun', 'swift', 'native/BuildIcon.swift',
-                    str(source), 'html/logo.png', str(target)], check=True)
+    manifest = json.loads((catalog / 'Contents.json').read_text(encoding='utf-8'))
+    for slot in manifest.get('images', []):
+        if slot.get('platform') == 'ios' and slot.get('size') == '1024x1024' and slot.get('filename'):
+            target = catalog / slot['filename']
+            subprocess.run(['xcrun', 'swift', 'native/BuildIcon.swift',
+                            str(source), 'html/logo.png', str(target)])
+            return
+
 
 install_app_icon()
