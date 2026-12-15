@@ -17,7 +17,6 @@ def configure(build):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 3 and sys.argv[1] == 'configure':
+    if len(sys.argv) >= 3 and sys.argv[1] == 'configure':
         configure(sys.argv[2])
-    else:
-        raise SystemExit('Expected: check_ipa.py configure <build>')
+    # Any other command (e.g. the old `verify <ipa> <build>`) is ignored.
