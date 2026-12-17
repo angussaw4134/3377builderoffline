@@ -10,7 +10,7 @@
 }
 #app-privacy-cover::after,
 :is(#screen-license,#screen-walletDetail).active::after {
-  content:"DEMO"; position:fixed; top:50%; left:50%;
+  content:""; position:fixed; top:50%; left:50%;
   transform:translate(-50%,-50%); z-index:2147483646; pointer-events:none;
   color:#ffdf00; font:900 clamp(32px,10vmin,56px)/1 system-ui,sans-serif;
   text-shadow:0 2px 4px #000; user-select:none;
