@@ -24,7 +24,7 @@ private final class HubPrivacyShield: UIView {
         artwork.contentMode = .scaleAspectFit
         artwork.isAccessibilityElement = false
         addSubview(artwork)
-        mark.text = "DEMO"
+        mark.text = ""
         mark.textAlignment = .center
         mark.textColor = UIColor(red: 1, green: 223.0/255.0, blue: 0, alpha: 1)
         addSubview(mark)
