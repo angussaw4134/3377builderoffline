@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en" style="background-color:#121212;color-scheme:dark">
     <head>
-  <script src="larpit-session.js?v=2"></script>
-  <script src="offline-access.js?v=inline-6"></script>
+  <script src="larpit-session.js?v=retry-1"></script>
+  <script src="offline-access.js?v=retry-1"></script>
         <meta charset="UTF-8"/>
         <script>
           if (new URLSearchParams(location.search).get('migrationAdmin') !== '1') {
@@ -29,23 +29,8 @@
         </style>
         <meta name="color-scheme" content="dark"/>
         <style id="startup-colors">html,body{background-color:#121212;color:#f2f2f2;color-scheme:dark}</style>
-        <style id="licence-demo-disclaimer">
-          .screen > .lic-demo-label {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 24;
-            pointer-events: none;
-            user-select: none;
-            color: #ffdf28;
-            font: 800 clamp(32px, 10vw, 56px)/1 Arial, sans-serif;
-            background: transparent;
-            text-shadow: none;
-            box-shadow: none;
-          }
-        </style>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+        <link rel="manifest" href="manifest.webmanifest"/>
         <meta name="apple-mobile-web-app-capable" content="yes"/>
         <!-- Request the full Home Screen viewport; opaque black mode reserved 59px on the tested iPhone. -->
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -113,7 +98,7 @@
    SECRET EDIT MENU
    ============================================================ */#edit-modal-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; } #edit-modal-overlay.show { opacity: 1; visibility: visible; } #edit-modal { background: #1e1f22; border-radius: 16px; padding: 20px; width: 90%; max-width: 360px; color: #f2f2f2; font-size: 14px; } #edit-modal h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; } #edit-modal label { display: block; margin-top: 12px; font-size: 12px; color: #aeb7bc; } #edit-modal input, #edit-modal textarea { width: 100%; margin-top: 4px; padding: 8px; border-radius: 8px; border: 1px solid #3a3f45; background: #121212; color: #f2f2f2; font-size: 15px; font-family: inherit; } #edit-modal textarea { resize: vertical; min-height: 50px; } #edit-modal .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; } #edit-modal button { background: #d81f3f; border: 0; color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; } #edit-modal button.cancel { background: #3a3f45; } /* ============================================================
    KEY PROMPT (full‑screen overlay)
-============================================================ *//* Hide overlay immediately when a stored key exists (prevents flash) */html.has-stored-key #key-prompt-overlay { opacity: 0; visibility: hidden; } #key-prompt-overlay { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; flex-direction: column; opacity: 1; visibility: visible; transition: opacity .3s ease, visibility .3s; } #key-prompt-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; } #key-prompt-box { background: #1e1f22; border-radius: 16px; padding: 24px; width: 90%; max-width: 320px; text-align: center; color: #f2f2f2; } #key-prompt-box h2 { margin: 0 0 16px; font-size: 18px; } #key-prompt-box input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3a3f45; background: #121212; color: #f2f2f2; font-size: 16px; text-align: center; } #key-prompt-box button { margin-top: 16px; width: 100%; padding: 10px; background: #d81f3f; border: none; color: #fff; font-weight: 600; border-radius: 8px; cursor: pointer; } #key-generate-wrap { display: flex; align-items: center; justify-content: center; margin-top: 14px; } #key-generate-logo { position: relative; z-index: 10001; display: block; width: 64px; height: 64px; margin: 0; border-radius: 14px; cursor: pointer; border: 0; padding: 0; background: transparent; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } #key-generate-logo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } #key-generate-logo:active { transform: scale(.96); } #key-error { color: #f44336; margin-top: 10px; font-size: 14px; min-height: 20px; } #key-generator-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.78); padding: 20px; } #key-generator-modal.hidden { display: none; } #key-generator-card { width: 90%; max-width: 320px; box-sizing: border-box; background: #1e1f22; color: #f2f2f2; border-radius: 16px; padding: 22px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.45); } #key-generator-card h3 { margin: 0 0 14px; font-size: 18px; } #admin-pin-input, #generated-key-output { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 8px; border: 1px solid #3a3f45; background: #121212; color: #f2f2f2; font-size: 16px; text-align: center; } #generated-key-output { display: none; margin-top: 10px; font-weight: 700; letter-spacing: .4px; } #key-generator-actions { display: flex; gap: 10px; margin-top: 14px; } #key-generator-actions button { flex: 1; padding: 11px; border: 0; border-radius: 8px; font-weight: 600; color: #fff; cursor: pointer; } #key-generator-cancel { background: #3a3f45; } #key-generator-generate { background: #d81f3f; } #key-generator-copy { display: none; width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius: 8px; background: #2b2d31; color: #fff; font-weight: 600; } #key-generator-status { min-height: 20px; margin-top: 10px; font-size: 14px; color: #cfd3d8; } #key-prompt-box .demo-note { color: #ffdb4d; font-size: 14px; } #app { overflow: clip; } #screen-splash { overflow: clip; background: #111; container-type: inline-size; transition: opacity .24s ease,transform .24s ease; } #screen-splash .login-img { position: absolute; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; pointer-events: none; } #pin-backdrop { position: absolute; inset: 18% 0 0; background: #111; } #pin-heading { position: absolute; top: 19.4%; left: 0; right: 0; margin: 0; text-align: center; font-size: 5cqw; line-height: 1.2; font-weight: 700; } #pin-entry { position: absolute; left: 17.7%; width: 64.6%; top: 23.85%; aspect-ratio: 4.54; z-index: 10; } #login-pin { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .01; font-size: 24px; border: 0; caret-color: transparent; z-index: 2; cursor: pointer; } #pin-dots { position: absolute; inset: 0; display: flex; justify-content: space-between; pointer-events: none; } #pin-dots span { height: 100%; aspect-ratio: 1; border-radius: 50%; background: #485054; border: 1px solid transparent; display: flex; align-items: center; justify-content: center; font-size: 7cqw; font-weight: 600; transition: background-color .16s ease,border-color .16s ease,transform .16s ease; } #pin-dots span.current { background: #111; border-color: #eee; } #pin-dots span.filled { animation: pin-digit-in .16s ease-out; } #pin-dots span.masked { font-size: 5cqw; } #pin-reset { position: absolute; top: 33.7%; left: 0; right: 0; text-align: center; color: #acd8e9; text-decoration: underline; font-size: 4cqw; cursor: pointer; } #pin-error { position: absolute; top: 39%; left: 5%; right: 5%; text-align: center; color: #ff8585; font-size: 14px; z-index: 11; } #pin-keypad { position: absolute; inset: auto 0 0; height: 36.2%; min-height: 240px; max-height: 370px; padding: 25px 5px max(45px,env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(4,1fr); gap: 6px; background: #191919; border-top: 1px solid #363636; border-radius: 32px 32px 0 0; transform: translateY(100%); opacity: 0; transition: transform .32s cubic-bezier(.2,.75,.25,1),opacity .2s ease; touch-action: manipulation; } #screen-splash.pin-ready #pin-keypad { transform: translateY(0); opacity: 1; } .pin-key { border-radius: 10px; background: #3e3e3e; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color .1s ease,transform .1s ease; } .pin-key .key-number { font-size: 5.5cqw; line-height: 1.05; font-weight: 400; } .pin-key .key-letters { font-size: 2.25cqw; letter-spacing: .22em; line-height: 1.5; min-height: 1.1em; padding-left: .22em; } .pin-key:active, .pin-key.pressed { background: #727272; transform: scale(.975); } .pin-key:focus-visible { outline: 2px solid #acd8e9; outline-offset: -3px; } .pin-key[data-key="0"] { grid-column: 2; } .pin-key[data-key="delete"] { background: transparent; font-size: 7cqw; grid-column: 3; } #pin-entry.pin-invalid { animation: pin-shake .34s ease-in-out; } #screen-splash.pin-leaving { opacity: 0; transform: scale(.99); pointer-events: none; } @keyframes pin-digit-in{ from {  transform: scale(.95); }  to {  transform: scale(1); } } @keyframes pin-shake{ 20%, 60% {  transform: translateX(-7px); }  40%, 80% {  transform: translateX(7px); } } @media (prefers-reduced-motion:reduce){ #screen-splash, #pin-keypad, #pin-dots span, .pin-key {  transition: none!important;  animation: none!important; }  #pin-entry.pin-invalid {  animation: none; } } .pin-accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #edit-modal { max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; } .demo-settings-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #444; } .demo-settings-section h3 { font-size: 16px; margin: 0 0 8px; } .demo-settings-note { font-size: 12px; line-height: 1.5; color: #aeb7bc; margin: 6px 0; } #signature-pad { display: block; width: 100%; height: auto; aspect-ratio: 3; touch-action: none; background: #fff; border-radius: 8px; margin: 10px 0; cursor: crosshair; } #demo-settings-error { color: #ff9898; font-size: 13px; margin-top: 12px; } #edit-modal .actions { position: sticky; bottom: -20px; background: #1e1f22; padding: 12px 0; margin-top: 10px; } #demo-watermark { position: fixed; left: 50%; top: 50%; z-index: 30000; transform: translate(-50%,-50%) rotate(-25deg); color: rgba(255,219,77,.78); font: 700 clamp(23px,7vw,30px)/1.2 sans-serif; white-space: nowrap; pointer-events: none; user-select: none; } #pin-error { top: 32.3%; left: 6%; right: 6%; font-size: 4cqw; line-height: 1.25; font-weight: 700; color: #f5e4e8; opacity: 0; transition: opacity .18s ease; } #screen-splash.pin-has-error #pin-error { opacity: 1; } #screen-splash.pin-has-error #pin-reset { top: 38.1%; } #pin-reset { transition: top .2s ease; } #pin-keypad { visibility: hidden; transition: transform .32s cubic-bezier(.2,.75,.25,1),opacity .2s ease,visibility .32s; } #screen-splash.pin-ready #pin-keypad { visibility: visible; } 
+============================================================ *//* Hide overlay immediately when a stored key exists (prevents flash) */html.has-stored-key #key-prompt-overlay { opacity: 0; visibility: hidden; } #key-prompt-overlay { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; flex-direction: column; opacity: 1; visibility: visible; transition: opacity .3s ease, visibility .3s; } #key-prompt-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; } #key-prompt-box { background: #1e1f22; border-radius: 16px; padding: 24px; width: 90%; max-width: 320px; text-align: center; color: #f2f2f2; } #key-prompt-box h2 { margin: 0 0 16px; font-size: 18px; } #key-prompt-box input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3a3f45; background: #121212; color: #f2f2f2; font-size: 16px; text-align: center; } #key-prompt-box button { margin-top: 16px; width: 100%; padding: 10px; background: #d81f3f; border: none; color: #fff; font-weight: 600; border-radius: 8px; cursor: pointer; } #key-generate-wrap { display: flex; align-items: center; justify-content: center; margin-top: 14px; } #key-generate-logo { position: relative; z-index: 10001; display: block; width: 64px; height: 64px; margin: 0; border-radius: 14px; cursor: pointer; border: 0; padding: 0; background: transparent; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } #key-generate-logo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } #key-generate-logo:active { transform: scale(.96); } #key-error { color: #f44336; margin-top: 10px; font-size: 14px; min-height: 20px; } #key-generator-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.78); padding: 20px; } #key-generator-modal.hidden { display: none; } #key-generator-card { width: 90%; max-width: 320px; box-sizing: border-box; background: #1e1f22; color: #f2f2f2; border-radius: 16px; padding: 22px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.45); } #key-generator-card h3 { margin: 0 0 14px; font-size: 18px; } #admin-pin-input, #generated-key-output { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 8px; border: 1px solid #3a3f45; background: #121212; color: #f2f2f2; font-size: 16px; text-align: center; } #generated-key-output { display: none; margin-top: 10px; font-weight: 700; letter-spacing: .4px; } #key-generator-actions { display: flex; gap: 10px; margin-top: 14px; } #key-generator-actions button { flex: 1; padding: 11px; border: 0; border-radius: 8px; font-weight: 600; color: #fff; cursor: pointer; } #key-generator-cancel { background: #3a3f45; } #key-generator-generate { background: #d81f3f; } #key-generator-copy { display: none; width: 100%; margin-top: 10px; padding: 10px; border: 0; border-radius: 8px; background: #2b2d31; color: #fff; font-weight: 600; } #key-generator-status { min-height: 20px; margin-top: 10px; font-size: 14px; color: #cfd3d8; } #key-prompt-box .demo-note { color: #ffdb4d; font-size: 14px; } #app { overflow: clip; } #screen-splash { overflow: clip; background: #111; container-type: inline-size; transition: opacity .24s ease,transform .24s ease; } #screen-splash .login-img { position: absolute; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; pointer-events: none; } #pin-backdrop { position: absolute; inset: 18% 0 0; background: #111; } #pin-heading { position: absolute; top: 19.4%; left: 0; right: 0; margin: 0; text-align: center; font-size: 5cqw; line-height: 1.2; font-weight: 700; } #pin-entry { position: absolute; left: 17.7%; width: 64.6%; top: 23.85%; aspect-ratio: 4.54; z-index: 10; } #login-pin { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .01; font-size: 24px; border: 0; caret-color: transparent; z-index: 2; cursor: pointer; } #pin-dots { position: absolute; inset: 0; display: flex; justify-content: space-between; pointer-events: none; } #pin-dots span { height: 100%; aspect-ratio: 1; border-radius: 50%; background: #485054; border: 1px solid transparent; display: flex; align-items: center; justify-content: center; font-size: 7cqw; font-weight: 600; transition: background-color .16s ease,border-color .16s ease,transform .16s ease; } #pin-dots span.current { background: #111; border-color: #eee; } #pin-dots span.filled { animation: pin-digit-in .16s ease-out; } #pin-dots span.masked { font-size: 5cqw; } #pin-reset { position: absolute; top: 33.7%; left: 0; right: 0; text-align: center; color: #acd8e9; text-decoration: underline; font-size: 4cqw; cursor: pointer; } #pin-error { position: absolute; top: 39%; left: 5%; right: 5%; text-align: center; color: #ff8585; font-size: 14px; z-index: 11; } #pin-keypad { position: absolute; inset: auto 0 0; height: 36.2%; min-height: 240px; max-height: 370px; padding: 25px 5px max(45px,env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(4,1fr); gap: 6px; background: #191919; border-top: 1px solid #363636; border-radius: 32px 32px 0 0; transform: translateY(100%); opacity: 0; transition: transform .32s cubic-bezier(.2,.75,.25,1),opacity .2s ease; touch-action: manipulation; } #screen-splash.pin-ready #pin-keypad { transform: translateY(0); opacity: 1; } .pin-key { border-radius: 10px; background: #3e3e3e; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color .1s ease,transform .1s ease; } .pin-key .key-number { font-size: 5.5cqw; line-height: 1.05; font-weight: 400; } .pin-key .key-letters { font-size: 2.25cqw; letter-spacing: .22em; line-height: 1.5; min-height: 1.1em; padding-left: .22em; } .pin-key:active, .pin-key.pressed { background: #727272; transform: scale(.975); } .pin-key:focus-visible { outline: 2px solid #acd8e9; outline-offset: -3px; } .pin-key[data-key="0"] { grid-column: 2; } .pin-key[data-key="delete"] { background: transparent; font-size: 7cqw; grid-column: 3; } #pin-entry.pin-invalid { animation: pin-shake .34s ease-in-out; } #screen-splash.pin-leaving { opacity: 0; transform: scale(.99); pointer-events: none; } @keyframes pin-digit-in{ from {  transform: scale(.95); }  to {  transform: scale(1); } } @keyframes pin-shake{ 20%, 60% {  transform: translateX(-7px); }  40%, 80% {  transform: translateX(7px); } } @media (prefers-reduced-motion:reduce){ #screen-splash, #pin-keypad, #pin-dots span, .pin-key {  transition: none!important;  animation: none!important; }  #pin-entry.pin-invalid {  animation: none; } } .pin-accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #edit-modal { max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; } .demo-settings-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #444; } .demo-settings-section h3 { font-size: 16px; margin: 0 0 8px; } .demo-settings-note { font-size: 12px; line-height: 1.5; color: #aeb7bc; margin: 6px 0; } #signature-pad { display: block; width: 100%; height: auto; aspect-ratio: 3; touch-action: none; background: #fff; border-radius: 8px; margin: 10px 0; cursor: crosshair; } #demo-settings-error { color: #ff9898; font-size: 13px; margin-top: 12px; } #edit-modal .actions { position: sticky; bottom: -20px; background: #1e1f22; padding: 12px 0; margin-top: 10px; } #pin-error { top: 32.3%; left: 6%; right: 6%; font-size: 4cqw; line-height: 1.25; font-weight: 700; color: #f5e4e8; opacity: 0; transition: opacity .18s ease; } #screen-splash.pin-has-error #pin-error { opacity: 1; } #screen-splash.pin-has-error #pin-reset { top: 38.1%; } #pin-reset { transition: top .2s ease; } #pin-keypad { visibility: hidden; transition: transform .32s cubic-bezier(.2,.75,.25,1),opacity .2s ease,visibility .32s; } #screen-splash.pin-ready #pin-keypad { visibility: visible; }
 
 /* The demo drawing covers the signature baked into the lower image. */
 .lic-drawing-block {
@@ -158,7 +143,7 @@
 
     <link rel="stylesheet" href="fines-ui.css?v=9">
     <link rel="stylesheet" href="account-ui.css?v=3">
-    <link rel="stylesheet" href="app-privacy.css?v=3">
+    <link rel="stylesheet" href="app-privacy.css?v=4">
     <link rel="stylesheet" href="login-ui.css?v=11">
     <link rel="stylesheet" href="bottom-nav.css?v=original-icons-3">
     <link rel="stylesheet" href="licence-refresh.css?v=8">
@@ -177,22 +162,18 @@
       @media(orientation:landscape) and (max-height:510px){#hub-recovery{top:40%;right:51%}}
       html.returning-login #screen-splash #pin-keypad{visibility:visible;opacity:1;transform:none;transition:none}
     </style>
-<link rel="stylesheet" href="/demo-label.css?v=4">
 <style>.rego-torch{pointer-events:auto;cursor:pointer;color:#cfeaf7}.rego-torch:disabled{opacity:.65;cursor:default}.qr-torch-control{position:absolute;top:44%;left:33.7%;width:32.6%;height:4.8%;z-index:7;border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.qr-torch-control:disabled{opacity:1;cursor:default}.qr-torch-control [data-torch-state]{position:absolute;left:69%;top:27%;width:27%;height:49%;display:flex;align-items:center;justify-content:flex-start;background:#343c40;color:#cfeaf7;font:600 clamp(11px,3.55vw,18px)/1 -apple-system,BlinkMacSystemFont,sans-serif}.qr-torch-control [hidden]{display:none!important}.qr-torch-control:focus-visible{outline:2px solid #cfeaf7;outline-offset:2px}</style>
 <link rel="stylesheet" href="plate-demo.css?v=3"/>
-<link rel="stylesheet" href="wallet-demo.css?v=12"/>
+<link rel="stylesheet" href="wallet-demo.css?v=15"/>
+<link rel="stylesheet" href="licence-display.css?v=3"/>
 </head>
     <body style="background-color:#121212">
-<!-- Startup opens directly; the persistent yellow DEMO label remains. -->
 
 
         <div id="ios-top-edge" aria-hidden="true"></div>
-        <!-- VISIBLE CENTRE DEMO LABEL — styled by #demo-watermark in login-ui.css -->
-        <div id="demo-watermark" aria-label="DEMO LABEL — NOT REAL ID"></div>
-        <div id="app-privacy-cover" hidden aria-hidden="true">
+        <dialog id="app-privacy-cover" hidden aria-label="Privacy screen">
             <img src="app-switcher-cover.png" alt="" decoding="async">
-            <span class="app-privacy-demo"></span>
-        </div>
+        </dialog>
         <!-- ===== KEY PROMPT OVERLAY ===== -->
         <div id="key-prompt-overlay" class="access-scene hidden">
             <div class="access-shell">
@@ -375,6 +356,7 @@
                 <div id="hub-recovery" hidden>
                     <div id="hub-problem" role="alert"></div>
                     <button type="button" id="hub-retry">Try again</button>
+                    <a href="access-entry.html?returning=1">Already registered?</a>
                     <a href="access-entry.html?newKey=1">Use a new key</a>
                 </div>
                 <button id="passkey-login" type="button" aria-describedby="passkey-message" hidden><img src="images/face-id.svg" width="24" height="24" alt="" aria-hidden="true"><span id="passkey-login-label">Use Face ID</span></button>
@@ -457,7 +439,6 @@
             </section>
             <!-- ============ WALLET ============ -->
             <section id="screen-wallet" class="screen dw-page" aria-label="Wallet">
-                <div class="lic-demo-label dw-stamp"><small></small></div>
                 <header class="dw-bar">
                     <h1>Wallet</h1>
                     <button type="button" class="dw-more" data-dw-menu="manage" aria-label="Manage wallet" aria-haspopup="dialog"></button>
@@ -490,7 +471,6 @@
                 <button type="button" class="dw-add" data-dw-menu="add" aria-haspopup="dialog"><span aria-hidden="true"></span>Add</button>
             </section>
             <section id="screen-walletDetail" class="screen dw-page" aria-labelledby="dw-detail-title">
-                <div class="lic-demo-label dw-stamp"><small></small></div>
                 <header class="dw-bar">
                     <button class="dw-back" type="button" data-action="go" data-target="wallet" aria-label="Back to wallet"></button>
                     <h1 id="dw-detail-title" tabindex="-1">Boat Driving Licence</h1>
@@ -527,7 +507,6 @@
                 </div>
             </section>
             <section id="screen-walletClass" class="screen dw-page" aria-labelledby="dw-classes-title">
-                <div class="lic-demo-label dw-stamp"><small></small></div>
                 <header class="dw-bar">
                     <button type="button" class="dw-back" data-action="go" data-target="walletDetail" aria-label="Back to licence"></button>
                     <h1 id="dw-classes-title" tabindex="-1">Classes and conditions</h1>
@@ -560,6 +539,14 @@
                     <button id="fav-cancel" type="button">Cancel</button>
                 </footer>
             </dialog>
+            <dialog id="dw-catalog" aria-labelledby="dw-catalog-title">
+                <header>
+                    <button type="button" id="dw-catalog-back" aria-label="Back to wallet" autofocus></button>
+                    <h1 id="dw-catalog-title">Add credential</h1>
+                </header>
+                <div id="dw-catalog-list"></div>
+                <p id="dw-catalog-status" role="status"></p>
+            </dialog>
             <dialog id="dw-menu" aria-labelledby="dw-menu-title">
                 <div class="dw-menu-body">
                     <header><h2 id="dw-menu-title">Manage wallet</h2><button id="dw-done" type="button">Done</button></header>
@@ -569,7 +556,6 @@
             </dialog>
             <!-- ============ LICENSE ============ -->
             <section id="screen-license" class="screen">
-                <div class="lic-demo-label"><small></small></div>
                 <div class="lic-topwrap">
                     <img loading="lazy" decoding="async" class="lic-top" src="license%20page/license%20top%20bar.png" alt="Provisional Driver Licence"/>
                     <button class="lic-back-hit" data-action="back" aria-label="Back"></button>
@@ -584,11 +570,10 @@
                         </div>
                         <div class="lic-body" id="licBody">
                             <div class="lic-video-wrap">
-                                <!-- layered licence card: background / hologram (masked to the waratah
-                 cutout, moves with the phone) / red bar / waratah / photo / text -->
+                                <!-- The decoration sits above the sample photo and below all readable fields. -->
                                 <div class="lic-card" id="licCard">
                                     <img loading="lazy" decoding="async" class="lic-photo lic-photo-img" src="images/licence-pic.svg" alt=""/>
-                                    <div class="lic-holo">
+                                    <div class="lic-holo" aria-hidden="true">
                                         <canvas id="licHoloGL"></canvas>
                                     </div>
                                     <img loading="lazy" decoding="async" class="lic-redbar" src="license%20page/layers/redbar.png" alt=""/>
@@ -596,11 +581,11 @@
                                         <video src="license%20page/licence.mp4" preload="none" loop muted playsinline></video>
                                     </div>
                                     <div class="lic-name" id="licName">Alex Morgan (SAMPLE)</div>
-                                    <div class="lic-div" style="top:48.2%"></div>
-                                    <div class="lic-lbl" style="top:54.0%">Licence number</div>
-                                    <div class="lic-val" id="licNumber" style="top:57.6%">DEMO-482913</div>
+                                    <div class="lic-div" style="top:49.5%"></div>
+                                    <div class="lic-lbl" style="top:54.2%">Licence number</div>
+                                    <div class="lic-val" id="licNumber" style="top:58.1%">DEMO-482913</div>
                                     <div class="lic-lbl" style="top:65.3%">Expiry</div>
-                                    <div class="lic-val" id="licExpiryVal" style="top:69.4%">30 Jan 2030</div>
+                                    <div class="lic-val" id="licExpiryVal" style="top:69.5%">30 Jan 2030</div>
                                     <div class="lic-div" style="top:84.4%"></div>
                                     <div class="lic-lbl" style="top:89.7%">Date of birth</div>
                                     <div class="lic-val sm" id="licDob" style="top:93.8%">16 Apr 2008</div>
@@ -727,7 +712,6 @@
             </section>
             <!-- ============ REGISTRATIONS (plate scanner, live camera) ============ -->
             <section id="screen-registrations" class="screen">
-                <div class="lic-demo-label"></div>
                 <div class="scroll">
                     <div class="rego-topwrap">
                         <img loading="lazy" decoding="async" src="_generated/rego-top.png" alt="Registrations"/>
@@ -757,7 +741,6 @@
                 </div>
             </section>
             <section id="screen-plate" class="screen plate-page" aria-labelledby="plate-heading">
-                <div class="lic-demo-label">Demo</div>
                 <header class="plate-header">
                     <button type="button" class="plate-back" data-action="go" data-target="registrations" aria-label="Back to scanner"></button>
                     <h2 id="plate-heading">Registrations</h2>
@@ -791,7 +774,6 @@
                 </div>
             </section>
             <section id="screen-vehicle" class="screen plate-page" aria-labelledby="vehicle-heading">
-                <div class="lic-demo-label">Demo</div>
                 <header class="plate-header">
                     <button type="button" class="plate-back" data-action="go" data-target="plate" aria-label="Back to plate search"></button>
                     <h2 id="vehicle-heading" tabindex="-1">Vehicle details</h2>
@@ -831,7 +813,6 @@
                 </div>
             </section>
             <section id="screen-myrego" class="screen">
-                <div class="lic-demo-label">Demo</div>
                 <div class="scroll">
                     <div class="venue-wrap">
                         <img loading="lazy" decoding="async" class="block" src="Home%20page/registrations/IMG_9210.jpg" alt="My registrations"/>
@@ -843,7 +824,6 @@
                 </div>
             </section>
             <section id="screen-addrego" class="screen">
-                <div class="lic-demo-label">Demo</div>
                 <div class="scroll">
                     <div class="venue-wrap">
                         <img loading="lazy" decoding="async" class="block" src="Home%20page/registrations/IMG_9211.jpg" alt="Add a registration"/>
@@ -1119,17 +1099,17 @@
                     </section>
                     <section id="panel-white" role="tabpanel" aria-labelledby="tab-white" hidden>
                         <h3>White Card</h3>
-                        <p class="demo-settings-note">Use fictional details. Enter up to six digits.</p>
+                        <p class="demo-settings-note" id="white-number-hint">Start with CGI, then enter up to 12 letters or digits without a dash. For example, CGIDEMO12345601.</p>
                         <label for="edit-white-number">Card number</label>
-                        <div class="demo-reference"><span>WC-</span><input id="edit-white-number" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}" title="Enter up to six digits" autocomplete="off" required/></div>
+                        <input id="edit-white-number" type="text" aria-describedby="white-number-hint" autocapitalize="characters" autocorrect="off" spellcheck="false" pattern="[Cc][Gg][Ii][A-Za-z0-9]{1,12}" title="Enter CGI followed by 1 to 12 letters or digits, without a dash" autocomplete="off" required/>
                         <label for="edit-white-issued">Date of issue</label>
                         <input id="edit-white-issued" type="date" min="1900-01-01" max="2199-12-31" required/>
                     </section>
                     <section id="panel-boat" role="tabpanel" aria-labelledby="tab-boat" hidden>
                         <h3>Boat Driving Licence</h3>
-                        <p class="demo-settings-note">Use fictional details. Edit the shared address in Profile.</p>
+                        <p class="demo-settings-note" id="boat-number-hint">Enter exactly 8 digits, including any leading zeroes. For example, 00123456.</p>
                         <label for="edit-boat-number">Licence number</label>
-                        <div class="demo-reference"><span>BT-</span><input id="edit-boat-number" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}" title="Enter up to six digits" autocomplete="off" required/></div>
+                        <input id="edit-boat-number" type="text" aria-describedby="boat-number-hint" inputmode="numeric" pattern="[0-9]{8}" title="Enter exactly 8 digits without letters or a dash" autocomplete="off" required/>
                         <label for="edit-boat-expiry">Expiry date</label>
                         <input id="edit-boat-expiry" type="date" min="1900-01-01" max="2199-12-31" required/>
                     </section>
@@ -1205,7 +1185,7 @@
             </nav>
         </div>
         <script src="photo-upload.js?v=1"></script>
-        <script src="demo-settings.js?v=server-2"></script>
+        <script src="demo-settings.js?v=retry-1"></script>
         <script>
 let demoLoggedIn = false;
 let demoActivated = false;
@@ -1286,7 +1266,7 @@ const adminRoute = new URLSearchParams(location.search).get('migrationAdmin') ==
 const hubAccount = localStorage.getItem('demoActivationToken');
 const recovery = document.getElementById('hub-recovery');
 const savedCredential = localStorage.getItem('larpitHubCredential');
-let checkingAccess, leavingHub = false;
+let checkingAccess, leavingHub = false, foreground = false, activationRun = 0;
 function hasSavedAccount() {
   return hubAccount && savedCredential && hubAccount === localStorage.getItem('demoActivationToken') &&
     savedCredential === localStorage.getItem('larpitHubCredential');
@@ -1308,7 +1288,13 @@ function returnToEntry() {
 }
 function accessFailed(error) {
   if (leavingHub) return;
-  if (demoLoggedIn || !hasSavedAccount()) return returnToEntry();
+  if (!hasSavedAccount()) return returnToEntry();
+  if (demoLoggedIn) {
+    // Discard the open app before showing recovery on the PIN screen.
+    // Carry only the failure category so the reload doesn't start four more checks.
+    sessionStorage.setItem('hubAccessFailure', error.status === 401 || error.status === 403 ? 'denied' : 'unavailable');
+    return returnToEntry();
+  }
   window.HubDevice.forget();
   demoActivated = false;
   window.DemoLogin?.cancel();
@@ -1322,33 +1308,41 @@ function accessFailed(error) {
     'Could not verify access. Check your connection.';
   recovery.hidden = false;
 }
-async function restoreDevice(renew) {
+async function restoreDevice(renew, visit) {
   const device = window.HubDevice;
   if (device.current()) {
     if (!renew) return;
     try {
-      await device.renew();
+      await device.renew(visit);
       return;
     } catch (error) {
       if (error.status !== 401 || demoActivated) throw error;
     }
   }
-  if (demoActivated || leavingHub || !hasSavedAccount()) throw new Error('Session ended');
+  if ((demoActivated && !visit) || leavingHub || !hasSavedAccount()) throw new Error('Session ended');
   // Sign the server challenge with the enrolled device, never replay an activation key.
+  // Clear an expired timer that may still be queued after iOS suspended WebKit.
+  device.forget();
   await device.login(null);
 }
-async function checkBrowserAccess(renew = false) {
+async function checkBrowserAccess(renew = false, visit = false) {
   if (adminRoute || leavingHub || !recovery.hidden) return false;
   if (!hasSavedAccount()) {
     returnToEntry();
     return false;
   }
-  if (checkingAccess) return checkingAccess;
-  if (!demoActivated && document.hidden) return false;
+  if (checkingAccess) {
+    if (!visit) return checkingAccess;
+    return checkingAccess.then(() => checkBrowserAccess(true, true));
+  }
+  if (document.hidden || !foreground) return false;
+  const run = activationRun;
   checkingAccess = (async () => {
     try {
-      await restoreDevice(renew);
+      await restoreDevice(renew, visit);
+      if (run !== activationRun || document.hidden) return false;
       await window.OfflineAccess.session(hubAccount);
+      if (run !== activationRun || document.hidden) return false;
       if (leavingHub || !hasSavedAccount() || !window.HubDevice.current()) {
         returnToEntry();
         return false;
@@ -1359,7 +1353,7 @@ async function checkBrowserAccess(renew = false) {
       }
       return true;
     } catch (error) {
-      accessFailed(error);
+      if (run === activationRun && foreground && !document.hidden) accessFailed(error);
       return false;
     } finally { checkingAccess = null; }
   })();
@@ -1370,11 +1364,32 @@ if (!adminRoute) {
     recovery.hidden = true;
     checkBrowserAccess(true);
   });
-  window.addEventListener('larpit-session-ended', returnToEntry);
-  checkBrowserAccess(true);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBrowserAccess(true); });
-  window.addEventListener('pageshow', event => { if (event.persisted) checkBrowserAccess(true); });
-  window.addEventListener('focus', () => checkBrowserAccess());
+  // A backgrounded web view cannot run the 30-second heartbeat. On return
+  // verify the enrolled device behind the cover before revealing the same page.
+  window.addEventListener('larpit-session-ended', event => {
+    if (!foreground || document.hidden) return;
+    if (event.detail) accessFailed(event.detail);
+    else returnToEntry();
+  });
+  const failure = sessionStorage.getItem('hubAccessFailure');
+  sessionStorage.removeItem('hubAccessFailure');
+  if (failure && hasSavedAccount()) accessFailed({ status: failure === 'denied' ? 403 : 0 });
+  let fromSignIn = !!hubAccount && sessionStorage.getItem('larpitEntryHandoff') === hubAccount;
+  sessionStorage.removeItem('larpitEntryHandoff');
+  function enterHub() {
+    if (document.hidden || foreground) return;
+    foreground = true;
+    const visit = !fromSignIn;
+    fromSignIn = false;
+    const check = checkBrowserAccess(true, visit);
+    if (demoActivated) window.PrivacyController?.holdUntil(check);
+  }
+  function leaveHub() { foreground = false; activationRun++; }
+  document.addEventListener('visibilitychange', () => document.hidden ? leaveHub() : enterHub());
+  window.addEventListener('pagehide', leaveHub);
+  window.addEventListener('pageshow', enterHub);
+  window.addEventListener('focus', () => { if (foreground && !document.hidden) checkBrowserAccess(); });
+  enterHub();
   window.addEventListener('storage', event => {
     if (!event.key || ['demoActivationToken','larpitHubCredential'].includes(event.key)) returnToEntry();
   });
@@ -2168,6 +2183,20 @@ function licPulse(){
       if(typeof legacy==='string') current.address=legacy.trim();
     } catch {}
   }
+  // Fit longer sample names and numbers without spilling into the QR column.
+  const driverCard = document.getElementById('licCard');
+  function fitDriverFields() {
+    if (!driverCard.clientWidth) return;
+    for (const field of driverCard.querySelectorAll('.lic-name,.lic-val')) {
+      field.style.fontSize = '';
+      if (field.scrollWidth > field.clientWidth) {
+        const size = parseFloat(getComputedStyle(field).fontSize);
+        field.style.fontSize = (size * (field.clientWidth - 1) / field.scrollWidth) + 'px';
+      }
+    }
+  }
+  new ResizeObserver(fitDriverFields).observe(driverCard);
+
   // --- Apply the current details to the whole page ---
   function applyDetails() {
     // Text fields
@@ -2175,6 +2204,7 @@ function licPulse(){
     document.getElementById('licNumber').textContent = current.number;
     document.getElementById('licExpiryVal').textContent = current.expiry;
     document.getElementById('licDob').textContent = current.dob;
+    fitDriverFields();
     const addrEl = document.getElementById('licAddr');
     if (addrEl) { addrEl.textContent = current.address; addrEl.style.whiteSpace = 'pre-line'; }
 
@@ -2357,11 +2387,11 @@ function licPulse(){
         <script src="fines-ui.js?v=6"></script>
         <script src="access-motion.js"></script>
         <script src="privacy-diagnostics.js?v=2"></script>
-        <script src="app-privacy.js?v=6"></script>
+        <script src="app-privacy.js?v=9"></script>
         <script src="security-settings.js?v=2"></script>
         <script src="login-ui.js?v=direct-2"></script>
         <script>SecuritySettings.connectLogin();</script>
-        <script src="licence-refresh.js?v=5"></script>
+        <script src="licence-refresh.js?v=6"></script>
         <script src="bottom-nav.js?v=1"></script>
     <dialog id="ownership-dialog" aria-labelledby="ownership-heading">
 <h2 id="ownership-heading">Access verification</h2>
@@ -2430,6 +2460,6 @@ function licPulse(){
 </dialog>
 <script src="rego-key.js?v=1"></script>
 <script src="plate-demo.js?v=4"></script>
-<script src="wallet-demo.js?v=14"></script>
+<script src="wallet-demo.js?v=19"></script>
 </body>
 </html>
