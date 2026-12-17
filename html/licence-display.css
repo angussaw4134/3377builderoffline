@@ -1,0 +1,41 @@
+/* WebKit can leave the canvas blank after a viewport change. The opaque
+   canvas covers this static fallback whenever the live layer is painted. */
+.lic-holo {
+  background:linear-gradient(115deg,#277c87,#765999 37%,#44896d 62%,#865883);
+}
+/* Keep the decoration inside the card, below its text and QR control. */
+#licCard {isolation:isolate}
+#licCard > .lic-photo {z-index:1}
+#licCard > .lic-holo {z-index:2;pointer-events:none}
+#licCard > :is(.lic-redbar,.lic-nsw,.lic-name,.lic-div,.lic-lbl,.lic-val) {z-index:3}
+
+#licBody {
+  container-type:inline-size;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+#licCard, #licCard :is(.lic-name,.lic-lbl,.lic-val), #licBody .lic-class-val {font-family:inherit}
+#licCard .lic-div {left:4.1%;width:91.8%}
+#licCard :is(.lic-lbl,.lic-val) {left:4.1%;white-space:nowrap}
+#licCard .lic-lbl, #licBody .lic-addr .lbl {
+  font-size:4.05cqw;line-height:1.18;letter-spacing:0;color:#eee;
+}
+#licCard :is(.lic-name,.lic-val) {
+  font-size:6.06cqw;font-weight:700;letter-spacing:-.015em;line-height:1.12;
+  font-variant-numeric:lining-nums tabular-nums;
+  white-space:nowrap;
+}
+#licCard .lic-name {left:4.1%;width:91.8%;top:40.4%}
+#licCard .lic-val {max-width:46.8%}
+#licCard .lic-val.sm {font-size:5.15cqw;max-width:91.8%}
+#licBody .lic-class-val {font-size:4.18cqw;font-weight:700}
+#licBody .lic-addr .lines {font-size:5.05cqw;letter-spacing:0}
+#licBody .lic-refreshed {top:7.3%;right:4.1%;width:26%}
+#licBody .lic-refreshed p {font-size:3.55cqw;font-weight:600;line-height:1.32}
+#licBody :is(#lic-date,#lic-time) {margin-top:.35cqw}
+
+/* On shorter portrait screens the centre of the viewport falls on the name. */
+@media (min-aspect-ratio:11/20) and (max-aspect-ratio:2/3) and (max-width:480px) {
+  #licCard .lic-name {top:47.8%}
+  #licCard .lic-name + .lic-div {margin-top:5cqw}
+}
