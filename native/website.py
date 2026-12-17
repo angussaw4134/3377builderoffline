@@ -22,6 +22,10 @@ def get(name):
 
 
 def adapt(files):
+    # UI lifecycle is native in the IPA. Keep browser gesture handlers out.
+    files['app-privacy.js'] = (NATIVE / 'app-privacy.js').read_bytes()
+    diagnostics = files['app-privacy.css'].partition(b'#privacy-log-dialog {')
+    files['app-privacy.css'] = (NATIVE / 'app-privacy.css').read_bytes() + diagnostics[1] + diagnostics[2]
     text = files['index.html'].decode('utf-8')
     text = re.sub(r'<title>[^<]*</title>', '<title>Larpit Demo</title>', text, count=1, flags=re.I)
     if 'src="quick-actions.js"' not in text:

@@ -3,9 +3,95 @@ import LocalAuthentication
 import Security
 import CryptoKit
 
+import UIKit
+
+// Install a fully opaque view above the web view and any presented sheets.
+// No animation or JavaScript round-trip before the app switcher snapshot.
+private final class HubPrivacyShield: UIView {
+    private let artwork = UIImageView()
+    private let mark = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = UIColor(white: 18.0 / 255.0, alpha: 1)
+        isOpaque = true
+        clipsToBounds = true
+        accessibilityViewIsModal = true
+        autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        if let file = Bundle.main.path(forResource: "app-switcher-cover", ofType: "png", inDirectory: "public") {
+            artwork.image = UIImage(contentsOfFile: file)
+        }
+        artwork.contentMode = .scaleAspectFit
+        artwork.isAccessibilityElement = false
+        addSubview(artwork)
+        mark.text = "DEMO"
+        mark.textAlignment = .center
+        mark.textColor = UIColor(red: 1, green: 223.0/255.0, blue: 0, alpha: 1)
+        addSubview(mark)
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let offset = max(bounds.height * 0.12, bounds.height * 0.094 + 32)
+        artwork.frame = bounds.offsetBy(dx: 0, dy: -offset)
+        mark.font = .systemFont(ofSize: min(56, max(32, min(bounds.width, bounds.height) * 0.10)), weight: .black)
+        mark.frame = bounds
+    }
+}
+
 class OfflineViewController: CAPBridgeViewController {
+    private let shield = HubPrivacyShield(frame: .zero)
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(DeviceUnlock())
+        let center = NotificationCenter.default
+        for event in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification,
+                      UIScene.willDeactivateNotification, UIScene.didEnterBackgroundNotification] {
+            center.addObserver(self, selector: #selector(concealHub(_:)), name: event, object: nil)
+        }
+        for event in [UIApplication.didBecomeActiveNotification, UIScene.didActivateNotification] {
+            center.addObserver(self, selector: #selector(restoreHub(_:)), name: event, object: nil)
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard let window = view.window else { return }
+        if isForeground(window) { shield.removeFromSuperview() }
+        else { protect(window) }
+    }
+
+    private func isForeground(_ window: UIWindow) -> Bool {
+        guard UIApplication.shared.applicationState == .active else { return false }
+        return window.windowScene.map { $0.activationState == .foregroundActive } ?? true
+    }
+
+    private func targetWindow(_ event: Notification) -> UIWindow? {
+        guard let window = viewIfLoaded?.window ?? shield.window else { return nil }
+        if let scene = event.object as? UIScene, scene !== window.windowScene { return nil }
+        return window
+    }
+
+    private func protect(_ window: UIWindow) {
+        UIView.performWithoutAnimation {
+            shield.frame = window.bounds
+            if shield.superview !== window { window.addSubview(shield) }
+            window.bringSubviewToFront(shield)
+            shield.setNeedsLayout()
+            shield.layoutIfNeeded()
+        }
+    }
+
+    @objc private func concealHub(_ event: Notification) {
+        guard let window = targetWindow(event) else { return }
+        protect(window)
+    }
+
+    @objc private func restoreHub(_ event: Notification) {
+        guard let window = targetWindow(event), isForeground(window) else { return }
+        shield.removeFromSuperview()
     }
 }
 
