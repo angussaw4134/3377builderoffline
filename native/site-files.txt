@@ -89,6 +89,7 @@ images/face-id.svg
 images/licence-pic.svg
 index.html
 larpit-session.js
+licence-display.css
 licence-pic.svg
 licence-refresh.css
 licence-refresh.js
