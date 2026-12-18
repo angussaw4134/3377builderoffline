@@ -4,12 +4,12 @@ import Security
 import CryptoKit
 
 import UIKit
+import WebKit
 
 // Install a fully opaque view above the web view and any presented sheets.
 // No animation or JavaScript round-trip before the app switcher snapshot.
 private final class HubPrivacyShield: UIView {
     private let artwork = UIImageView()
-    private let mark = UILabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -24,10 +24,6 @@ private final class HubPrivacyShield: UIView {
         artwork.contentMode = .scaleAspectFit
         artwork.isAccessibilityElement = false
         addSubview(artwork)
-        mark.text = ""
-        mark.textAlignment = .center
-        mark.textColor = UIColor(red: 1, green: 223.0/255.0, blue: 0, alpha: 1)
-        addSubview(mark)
     }
 
     required init?(coder: NSCoder) { return nil }
@@ -36,16 +32,33 @@ private final class HubPrivacyShield: UIView {
         super.layoutSubviews()
         let offset = max(bounds.height * 0.12, bounds.height * 0.094 + 32)
         artwork.frame = bounds.offsetBy(dx: 0, dy: -offset)
-        mark.font = .systemFont(ofSize: min(56, max(32, min(bounds.width, bounds.height) * 0.10)), weight: .black)
-        mark.frame = bounds
+    }
+}
+
+// WebKit retains the message handler, so keep its controller reference weak.
+private final class PrivacyRoute: NSObject, WKScriptMessageHandler {
+    weak var owner: OfflineViewController?
+
+    func userContentController(_ userContentController: WKUserContentController,
+                               didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame,
+              let url = message.frameInfo.request.url,
+              url.scheme == "capacitor", url.host == "localhost",
+              let enabled = message.body as? Bool else { return }
+        owner?.setPrivacyRoute(enabled)
     }
 }
 
 class OfflineViewController: CAPBridgeViewController {
     private let shield = HubPrivacyShield(frame: .zero)
+    private var protectedRoute = false
+    private var resigning = false
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(DeviceUnlock())
+        let route = PrivacyRoute()
+        route.owner = self
+        webView?.configuration.userContentController.add(route, name: "hubPrivacyRoute")
         let center = NotificationCenter.default
         for event in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification,
                       UIScene.willDeactivateNotification, UIScene.didEnterBackgroundNotification] {
@@ -59,8 +72,16 @@ class OfflineViewController: CAPBridgeViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard let window = view.window else { return }
-        if isForeground(window) { shield.removeFromSuperview() }
-        else { protect(window) }
+        if !resigning && isForeground(window) { shield.removeFromSuperview() }
+        else if protectedRoute { protect(window) }
+    }
+
+    fileprivate func setPrivacyRoute(_ enabled: Bool) {
+        protectedRoute = enabled
+        // Never drop a cover mid-transition if a navigation finishes late.
+        if enabled, let window = viewIfLoaded?.window, resigning || !isForeground(window) {
+            protect(window)
+        }
     }
 
     private func isForeground(_ window: UIWindow) -> Bool {
@@ -86,11 +107,13 @@ class OfflineViewController: CAPBridgeViewController {
 
     @objc private func concealHub(_ event: Notification) {
         guard let window = targetWindow(event) else { return }
-        protect(window)
+        resigning = true
+        if protectedRoute { protect(window) }
     }
 
     @objc private func restoreHub(_ event: Notification) {
         guard let window = targetWindow(event), isForeground(window) else { return }
+        resigning = false
         shield.removeFromSuperview()
     }
 }

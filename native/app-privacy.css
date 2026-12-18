@@ -5,16 +5,12 @@
 }
 #app-privacy-cover::backdrop { background:#121212 }
 #app-privacy-cover[hidden] { display:none }
+/* A long press should never start image dragging or the iOS callout. */
+#lic-qr-trigger, #dw-qr, #licQR, #dw-code {
+  touch-action:pan-y pinch-zoom; -webkit-touch-callout:none;
+  -webkit-user-drag:none; -webkit-user-select:none; user-select:none;
+}
+#licQR, #dw-code { pointer-events:none }
 #app-privacy-cover img {
   display:block; width:100%; height:100%; object-fit:contain; transform:translateY(min(-12%, -9.4% - 32px));
-}
-#app-privacy-cover::after,
-:is(#screen-license,#screen-walletDetail).active::after {
-  content:""; position:fixed; top:50%; left:50%;
-  transform:translate(-50%,-50%); z-index:2147483646; pointer-events:none;
-  color:#ffdf00; font:900 clamp(32px,10vmin,56px)/1 system-ui,sans-serif;
-  text-shadow:0 2px 4px #000; user-select:none;
-}
-body:has(#app-privacy-cover[open]) :is(#screen-license,#screen-walletDetail).active::after {
-  content:none;
 }
