@@ -57,15 +57,6 @@ capacity.js
 customer-details.css
 customer-details.js
 demo-account.html
-demo-assets/favourites.html
-demo-assets/nav-home.svg
-demo-assets/nav-services.svg
-demo-assets/nav-wallet.svg
-demo-assets/ntf-archive.svg
-demo-assets/ntf-starred.svg
-demo-assets/services-normal.svg
-demo-assets/services-reorder.svg
-demo-label.css
 demo-settings.js
 faq.html
 fines-screenshots/demerits-2026-08-24.png
@@ -83,10 +74,10 @@ highzone-snowman.svg
 highzone.css
 highzone.js
 images/account-screen.png
-images/demo-profile.png
 images/face-id-source.txt
 images/face-id.svg
 images/licence-pic.svg
+images/profile.png
 index.html
 larpit-session.js
 licence-display.css
