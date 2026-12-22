@@ -1,0 +1,62 @@
+name: Build hosted Larpit Demo IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/hosted-ipa.yml
+      - native/HostedDemo.swift
+      - native/DemoIcon.swift
+permissions:
+  contents: read
+jobs:
+  hosted:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile hosted viewer for iPhone
+        run: |
+          set -euo pipefail
+          app=Payload/LarpitDemo.app
+          mkdir -p "$app"
+          xcrun --sdk iphoneos swiftc -parse-as-library -swift-version 5 -O \
+            -target arm64-apple-ios15.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -module-name LarpitDemo native/HostedDemo.swift -o "$app/LarpitDemo"
+          swift native/DemoIcon.swift
+          sips -z 120 120 DemoIcon.png --out "$app/Icon60@2x.png"
+          sips -z 180 180 DemoIcon.png --out "$app/Icon60@3x.png"
+          python3 - <<'PY'
+          import os, plistlib
+          info = dict(
+              CFBundleIdentifier="com.larpit.hub.demo", CFBundleDisplayName="Larpit Demo",
+              CFBundleName="LarpitDemo", CFBundleExecutable="LarpitDemo",
+              CFBundlePackageType="APPL", CFBundleInfoDictionaryVersion="6.0",
+              CFBundleVersion=os.environ["GITHUB_RUN_NUMBER"], CFBundleShortVersionString="1.0",
+              LSRequiresIPhoneOS=True, MinimumOSVersion="15.0", UIDeviceFamily=[1],
+              CFBundleSupportedPlatforms=["iPhoneOS"], UIRequiredDeviceCapabilities=["arm64"],
+              CFBundleIcons={"CFBundlePrimaryIcon":{"CFBundleIconFiles":["Icon60"]}},
+              UILaunchScreen={}, UIUserInterfaceStyle="Dark",
+              UISupportedInterfaceOrientations=["UIInterfaceOrientation"+side for side in
+                  ("Portrait","LandscapeLeft","LandscapeRight")],
+              NSCameraUsageDescription="Use the camera for the demo scanner.",
+              NSMotionUsageDescription="Tilt your phone to move the demo artwork.",
+              NSPhotoLibraryUsageDescription="Choose a demo profile image."
+          )
+          with open("Payload/LarpitDemo.app/Info.plist","wb") as f:
+              plistlib.dump(info,f)
+          PY
+          plutil -lint "$app/Info.plist"
+          test -x "$app/LarpitDemo"
+          xcrun lipo -verify_arch arm64 "$app/LarpitDemo"
+          zip -qry Larpit-Demo-unsigned.ipa Payload
+          unzip -tq Larpit-Demo-unsigned.ipa
+          shasum -a 256 Larpit-Demo-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Larpit-Demo-hosted-IPA
+          path: Larpit-Demo-unsigned.ipa
+          if-no-files-found: error
+          compression-level: 0
