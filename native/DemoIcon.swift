@@ -1,10 +1,12 @@
 import AppKit
 
 // Build an opaque, original demo icon without requiring external design tools.
-let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024,
-    bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false,
-    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-let context = NSGraphicsContext(bitmapImageRep: image)!
+guard let bitmap = CGContext(data: nil, width: 1024, height: 1024,
+    bitsPerComponent: 8, bytesPerRow: 4096, space: CGColorSpaceCreateDeviceRGB(),
+    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else {
+    fatalError("Unable to create the icon bitmap.")
+}
+let context = NSGraphicsContext(cgContext: bitmap, flipped: false)
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = context
 NSColor(red: 0.09, green: 0.06, blue: 0.17, alpha: 1).setFill()
@@ -19,4 +21,7 @@ func label(_ text: String, _ size: CGFloat, _ y: CGFloat, _ color: NSColor) {
 label("LH", 458, 349, NSColor(red: 0.78, green: 0.68, blue: 1, alpha: 1))
 label("DEMO", 178, 152, .systemYellow)
 NSGraphicsContext.restoreGraphicsState()
-try image.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "DemoIcon.png"))
+guard let pixels = bitmap.makeImage(),
+      let png = NSBitmapImageRep(cgImage: pixels).representation(using: .png, properties: [:])
+else { fatalError("Unable to encode the icon.") }
+try png.write(to: URL(fileURLWithPath: "DemoIcon.png"))

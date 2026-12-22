@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   hosted:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
           PY
           plutil -lint "$app/Info.plist"
           test -x "$app/LarpitDemo"
-          xcrun lipo -verify_arch arm64 "$app/LarpitDemo"
+          xcrun lipo "$app/LarpitDemo" -verify_arch arm64
           zip -qry Larpit-Demo-unsigned.ipa Payload
           unzip -tq Larpit-Demo-unsigned.ipa
           shasum -a 256 Larpit-Demo-unsigned.ipa
